@@ -2,7 +2,7 @@
 
 An interactive web application for learning cryptography algorithms, built for students of **Introduction to Cryptography**.
 
-🔗 **Live Demo:** `https://<your-username>.github.io/CryptographyApp/`
+🔗 **Live Demo:** `https://HusseinYounis.github.io/CryptographyApp/`
 
 ---
 
@@ -41,14 +41,14 @@ An interactive web application for learning cryptography algorithms, built for s
    git add .
    git commit -m "Initial commit — CryptoLab"
    git branch -M main
-   git remote add origin https://github.com/<your-username>/CryptographyApp.git
+   git remote add origin https://github.com/HusseinYounis/CryptographyApp.git
    git push -u origin main
    ```
 3. Go to **Settings → Pages** in your repo
 4. Under **Source**, select **Deploy from a branch** → `main` / `/ (root)`
 5. Click **Save** — your site will be live at:
    ```
-   https://<your-username>.github.io/CryptographyApp/
+   https://HusseinYounis.github.io/CryptographyApp/
    ```
 
 ## Project Structure
