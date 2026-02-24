@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caesar Cipher — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>Caesar Cipher</span>
+      </div>
+      <h1>🔄 Caesar Cipher</h1>
+      <p class="subtitle">
+        One of the simplest and oldest known encryption techniques — shift each letter by a fixed key.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+      <button class="tab-btn" data-tab="bruteforce">🔓 Brute Force</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <!-- Encrypt / Decrypt Toggle -->
+      <div class="interactive-panel">
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">HELLO WORLD</textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Shift Key (0 – 25)</label>
+            <div class="key-slider">
+              <input type="range" id="key-slider" min="0" max="25" value="3" />
+              <span class="key-value" id="key-display">3</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom: 1.25rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text">KHOOR ZRUOG</span>
+          </div>
+
+          <!-- Alphabet mapping visual -->
+          <h3>🔤 Alphabet Mapping</h3>
+          <div class="alphabet-visual" id="alphabet-visual">
+            <div class="alpha-row plain" id="alpha-plain"></div>
+            <div class="alpha-row cipher" id="alpha-cipher"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-step visualization -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Frequency Analysis -->
+      <div class="panel-box">
+        <h3>📊 Letter Frequency Analysis</h3>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Compare input vs. output letter frequencies. In a real attack, comparing ciphertext
+          frequency to known English frequencies helps crack the cipher.
+        </p>
+        <div class="freq-container" id="freq-chart">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How Caesar Cipher Works</h3>
+
+        <p>
+          The <strong>Caesar Cipher</strong> is a <em>monoalphabetic substitution cipher</em>
+          named after Julius Caesar, who reportedly used it with a shift of 3 to protect
+          military messages. Each letter in the plaintext is replaced by a letter a fixed
+          number of positions down the alphabet.
+        </p>
+
+        <div class="formula-box">
+          <code>E(x) = (x + k) mod 26</code><br/>
+          <code>D(x) = (x − k) mod 26</code>
+        </div>
+
+        <p>
+          Where <strong>x</strong> is the position of the letter (A=0, B=1, … Z=25),
+          <strong>k</strong> is the shift key, and <strong>mod 26</strong> wraps
+          around the alphabet.
+        </p>
+
+        <h3 style="margin-top: 2rem;">🔐 Example</h3>
+        <p>
+          With key <strong>k = 3</strong>:<br/>
+          Plaintext:&nbsp; <code style="color:var(--warning);">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</code><br/>
+          Ciphertext: <code style="color:var(--accent);">D E F G H I J K L M N O P Q R S T U V W X Y Z A B C</code>
+        </p>
+        <p>
+          <code style="color:var(--warning);">HELLO</code> → 
+          <code style="color:var(--accent);">KHOOR</code>
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Monoalphabetic Substitution</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key Space</div>
+            <div class="info-value">25 possible keys</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security</div>
+            <div class="info-value">Very weak — trivially broken by brute force</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Historical Use</div>
+            <div class="info-value">Julius Caesar (~58 BC)</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚠️ Weaknesses</h3>
+        <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Only 25 possible keys — brute force is instant.</li>
+          <li>Preserves letter frequency — vulnerable to frequency analysis.</li>
+          <li>Same plaintext letter always maps to the same ciphertext letter.</li>
+          <li>Provides no real security in modern contexts.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>caesar_cipher.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""Caesar Cipher — Encrypt &amp; Decrypt"""</span>
+
+
+<span class="keyword">def</span> <span class="function">caesar_encrypt</span>(plaintext: <span class="type">str</span>, key: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt plaintext using Caesar cipher with given key."""</span>
+    result = []
+    <span class="keyword">for</span> ch <span class="keyword">in</span> plaintext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            shifted = (ord(ch) - base + key) % <span class="number">26</span>
+            result.append(chr(base + shifted))
+        <span class="keyword">else</span>:
+            result.append(ch)  <span class="comment"># keep non-alpha characters unchanged</span>
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">caesar_decrypt</span>(ciphertext: <span class="type">str</span>, key: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt ciphertext by shifting in the opposite direction."""</span>
+    <span class="keyword">return</span> caesar_encrypt(ciphertext, <span class="number">26</span> - key)
+
+
+<span class="keyword">def</span> <span class="function">brute_force</span>(ciphertext: <span class="type">str</span>):
+    <span class="comment">"""Try all 25 possible keys."""</span>
+    <span class="keyword">for</span> key <span class="keyword">in</span> range(<span class="number">1</span>, <span class="number">26</span>):
+        print(<span class="string">f"Key {key:2d}: {caesar_decrypt(ciphertext, key)}"</span>)
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message  = <span class="string">"HELLO WORLD"</span>
+    key      = <span class="number">3</span>
+
+    encrypted = caesar_encrypt(message, key)
+    decrypted = caesar_decrypt(encrypted, key)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)
+    print(<span class="string">f"\n--- Brute Force ---"</span>)
+    brute_force(encrypted)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>caesar_cipher.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// Caesar Cipher — Encrypt &amp; Decrypt (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="type">string</span> <span class="function">caesarEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="type">int</span> key) {
+    <span class="type">string</span> result = text;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            ch = base + (ch - base + key) % <span class="number">26</span>;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">string</span> <span class="function">caesarDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="type">int</span> key) {
+    <span class="keyword">return</span> caesarEncrypt(text, <span class="number">26</span> - key);
+}
+
+<span class="type">void</span> <span class="function">bruteForce</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; ciphertext) {
+    <span class="keyword">for</span> (<span class="type">int</span> k = <span class="number">1</span>; k &lt;= <span class="number">25</span>; k++) {
+        cout &lt;&lt; <span class="string">"Key "</span> &lt;&lt; k &lt;&lt; <span class="string">": "</span>
+             &lt;&lt; caesarDecrypt(ciphertext, k) &lt;&lt; endl;
+    }
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message = <span class="string">"HELLO WORLD"</span>;
+    <span class="type">int</span>    key     = <span class="number">3</span>;
+
+    <span class="type">string</span> encrypted = caesarEncrypt(message, key);
+    <span class="type">string</span> decrypted = caesarDecrypt(encrypted, key);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+
+    cout &lt;&lt; <span class="string">"\n--- Brute Force ---"</span> &lt;&lt; endl;
+    bruteForce(encrypted);
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 4: BRUTE FORCE ===================== -->
+    <div class="tab-panel" id="tab-bruteforce">
+      <div class="brute-force-section">
+        <h3>🔓 Brute Force Attack</h3>
+        <p style="color: var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+          Since there are only 25 possible keys, we can try every one and look for
+          readable English text. Enter ciphertext below and click <strong>Attack</strong>.
+        </p>
+
+        <div class="form-group">
+          <label for="brute-input">Ciphertext to Crack</label>
+          <textarea id="brute-input" rows="2" placeholder="Enter ciphertext…">KHOOR ZRUOG</textarea>
+        </div>
+
+        <button class="btn btn-primary" id="btn-brute" style="margin-bottom:1.5rem;">⚔️ Attack — Try All Keys</button>
+
+        <table class="brute-table" id="brute-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Decrypted Text</th>
+            </tr>
+          </thead>
+          <tbody id="brute-tbody">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> · 
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/caesar.js"></script>
+</body>
+</html>

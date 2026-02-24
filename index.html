@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoLab — Interactive Cryptography Algorithms</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="#classical">Classical</a></li>
+        <li><a href="#modern">Modern</a></li>
+        <li><a href="#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== HERO ====== -->
+  <section class="hero slide-up">
+    <h1>Learn Cryptography <span class="gradient-text">Interactively</span></h1>
+    <p>
+      Explore classical and modern cryptography algorithms with step-by-step
+      visualizations, interactive tools, and ready-to-use code in C++ &amp; Python.
+    </p>
+  </section>
+
+  <!-- ====== CLASSICAL CIPHERS ====== -->
+  <section class="section" id="classical">
+    <div class="section-header">
+      <span class="badge badge-classical">📜 Classical</span>
+      <h2>Classical Ciphers</h2>
+    </div>
+    <div class="algo-grid">
+      <!-- Caesar Cipher — LIVE -->
+      <a href="algorithms/caesar.html" class="algo-card">
+        <span class="card-icon">🔄</span>
+        <h3>Caesar Cipher</h3>
+        <p>Shift each letter by a fixed number of positions in the alphabet. One of the oldest known ciphers.</p>
+        <div class="card-tags">
+          <span class="tag">Substitution</span>
+          <span class="tag">Shift</span>
+          <span class="tag">Interactive</span>
+        </div>
+      </a>
+
+      <!-- Vigenère — Coming Soon -->
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🔑</span>
+        <h3>Vigenère Cipher</h3>
+        <p>A polyalphabetic substitution cipher using a keyword to shift letters by varying amounts.</p>
+        <div class="card-tags">
+          <span class="tag">Polyalphabetic</span>
+          <span class="tag">Keyword</span>
+        </div>
+      </div>
+
+      <!-- Playfair — Coming Soon -->
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🧩</span>
+        <h3>Playfair Cipher</h3>
+        <p>Encrypts pairs of letters using a 5×5 key matrix, making frequency analysis harder.</p>
+        <div class="card-tags">
+          <span class="tag">Digraph</span>
+          <span class="tag">Matrix</span>
+        </div>
+      </div>
+
+      <!-- Rail Fence — Coming Soon -->
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🚃</span>
+        <h3>Rail Fence Cipher</h3>
+        <p>A transposition cipher that writes the message in a zigzag pattern across multiple rails.</p>
+        <div class="card-tags">
+          <span class="tag">Transposition</span>
+          <span class="tag">Zigzag</span>
+        </div>
+      </div>
+
+      <!-- Hill Cipher — Coming Soon -->
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">📐</span>
+        <h3>Hill Cipher</h3>
+        <p>Uses matrix multiplication over modular arithmetic to encrypt blocks of letters.</p>
+        <div class="card-tags">
+          <span class="tag">Matrix</span>
+          <span class="tag">Linear Algebra</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== MODERN CIPHERS ====== -->
+  <section class="section" id="modern">
+    <div class="section-header">
+      <span class="badge badge-modern">⚡ Modern</span>
+      <h2>Modern Ciphers</h2>
+    </div>
+    <div class="algo-grid">
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🏗️</span>
+        <h3>AES (Rijndael)</h3>
+        <p>Advanced Encryption Standard — the most widely used symmetric block cipher in the world.</p>
+        <div class="card-tags">
+          <span class="tag">Block Cipher</span>
+          <span class="tag">Symmetric</span>
+        </div>
+      </div>
+
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🔓</span>
+        <h3>RSA</h3>
+        <p>Public-key cryptosystem based on the difficulty of factoring large prime numbers.</p>
+        <div class="card-tags">
+          <span class="tag">Asymmetric</span>
+          <span class="tag">Public Key</span>
+        </div>
+      </div>
+
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🤝</span>
+        <h3>Diffie-Hellman</h3>
+        <p>Key exchange protocol that lets two parties establish a shared secret over an insecure channel.</p>
+        <div class="card-tags">
+          <span class="tag">Key Exchange</span>
+          <span class="tag">DLP</span>
+        </div>
+      </div>
+
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">🧮</span>
+        <h3>DES / 3DES</h3>
+        <p>Data Encryption Standard — a historic block cipher with 56-bit key, and its triple variant.</p>
+        <div class="card-tags">
+          <span class="tag">Block Cipher</span>
+          <span class="tag">Feistel</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== HASHING ====== -->
+  <section class="section" id="hashing">
+    <div class="section-header">
+      <span class="badge badge-hash">🔒 Hashing</span>
+      <h2>Hash Functions</h2>
+    </div>
+    <div class="algo-grid">
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">#️⃣</span>
+        <h3>SHA-256</h3>
+        <p>Secure Hash Algorithm producing a 256-bit digest, widely used in blockchain and TLS.</p>
+        <div class="card-tags">
+          <span class="tag">SHA-2</span>
+          <span class="tag">256-bit</span>
+        </div>
+      </div>
+
+      <div class="algo-card" style="cursor: default; opacity: 0.55;">
+        <span class="coming-soon">Coming Soon</span>
+        <span class="card-icon">5️⃣</span>
+        <h3>MD5</h3>
+        <p>Message Digest Algorithm producing a 128-bit hash. Widely studied but cryptographically broken.</p>
+        <div class="card-tags">
+          <span class="tag">128-bit</span>
+          <span class="tag">Legacy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> · 
+      <a href="https://github.com" target="_blank">View on GitHub</a>
+    </p>
+  </footer>
+</body>
+</html>
