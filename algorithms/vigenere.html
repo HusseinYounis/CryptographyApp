@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vigenère Cipher — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>Vigenère Cipher</span>
+      </div>
+      <h1>🔑 Vigenère Cipher</h1>
+      <p class="subtitle">
+        A polyalphabetic substitution cipher that uses a repeating keyword to apply
+        a different Caesar shift to every letter — far harder to break than any single-shift cipher.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+      <button class="tab-btn" data-tab="cryptanalysis">🔬 Cryptanalysis</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <div class="interactive-panel">
+
+        <!-- Left: inputs -->
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">HELLO WORLD</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="key-input">Keyword</label>
+            <input type="text" id="key-input" value="KEY" placeholder="e.g. KEY"
+              style="width:100%; padding:0.75rem 1rem; background:var(--bg-secondary);
+                     border:1px solid var(--border); border-radius:8px;
+                     color:var(--accent); font-family:var(--font-mono); font-size:1.05rem;
+                     outline:none; transition:border-color 0.3s; letter-spacing:0.1em;" />
+            <div style="margin-top:0.4rem; font-size:0.8rem; color:var(--text-muted);">
+              Letters only — digits and symbols are ignored. Case insensitive.
+            </div>
+          </div>
+
+          <!-- Key stream preview -->
+          <div class="form-group" id="key-expansion-wrap" style="display:none;">
+            <label>🔁 Key Stream</label>
+            <div id="key-expansion"
+              style="font-family:var(--font-mono); font-size:0.9rem;
+                     padding:0.55rem 0.9rem; background:var(--bg-secondary);
+                     border:1px solid var(--border); border-radius:8px;
+                     letter-spacing:0.18em; word-break:break-all;"></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right: output + Vigenère square -->
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom:1.5rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text">RIJVS UYVJN</span>
+          </div>
+
+          <h3 style="margin-bottom:0.5rem;">
+            📐 Vigenère Square
+            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:400;">
+              — click a step row to highlight
+            </span>
+          </h3>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            <span style="color:var(--warning);">■ Plain col</span> &nbsp;
+            <span style="color:var(--accent-secondary);">■ Key row</span> &nbsp;
+            <span style="color:var(--accent);">■ Cipher cell</span>
+          </p>
+          <div class="vigenere-square-wrapper">
+            <table class="vigenere-square" id="vigenere-square"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-step -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output"><!-- filled by JS --></div>
+      </div>
+
+      <!-- Frequency Analysis -->
+      <div class="panel-box">
+        <h3>📊 Letter Frequency Analysis</h3>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Vigenère spreads letter frequencies more evenly than monoalphabetic ciphers —
+          the longer the keyword, the flatter the distribution, making frequency analysis harder.
+        </p>
+        <div class="freq-container" id="freq-chart"><!-- filled by JS --></div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How the Vigenère Cipher Works</h3>
+
+        <p>
+          The <strong>Vigenère Cipher</strong> is a <em>polyalphabetic substitution cipher</em>
+          attributed to Blaise de Vigenère (16th century). Unlike the Caesar cipher,
+          it applies a <em>different</em> shift to each letter using a repeating keyword.
+          The same plaintext letter will map to different ciphertext letters depending on
+          its position — this defeats simple frequency analysis.
+        </p>
+
+        <div class="formula-box">
+          <code>E(P<sub>i</sub>) = (P<sub>i</sub> + K<sub>i&nbsp;mod&nbsp;n</sub>) mod 26</code><br/>
+          <code>D(C<sub>i</sub>) = (C<sub>i</sub> − K<sub>i&nbsp;mod&nbsp;n</sub> + 26) mod 26</code>
+        </div>
+
+        <p>
+          Where <strong>P<sub>i</sub></strong> is the i-th plaintext letter (A=0…Z=25),
+          <strong>K<sub>i mod n</sub></strong> is the corresponding key letter position
+          (keyword of length <em>n</em> cycling), and <strong>C<sub>i</sub></strong>
+          is the ciphertext letter.
+        </p>
+
+        <h3 style="margin-top:2rem;">🔐 Example — key = KEY</h3>
+        <p>The keyword <code style="color:var(--accent);">KEY</code> is repeated over the message:</p>
+
+        <div style="overflow-x:auto; margin:1rem 0;">
+          <table style="border-collapse:collapse; font-family:var(--font-mono); font-size:0.88rem; min-width:480px;">
+            <tr>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Plaintext</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">H</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">E</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">L</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">L</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">O</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border);">·</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">W</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">O</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">R</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">L</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--warning); border:1px solid var(--border);">D</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Key stream</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">K</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">E</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">Y</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">K</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">E</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border);">·</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">Y</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">K</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">E</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">Y</td>
+              <td style="padding:0.35rem 0.7rem; color:#a78bfa; border:1px solid var(--border);">K</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Shift</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+10</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+4</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+24</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+10</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+4</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border);">·</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+24</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+10</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+4</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+24</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-secondary); border:1px solid var(--border);">+10</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Ciphertext</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">R</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">I</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">J</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">V</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">S</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--text-muted); border:1px solid var(--border);">·</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">U</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">Y</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">V</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">J</td>
+              <td style="padding:0.35rem 0.7rem; color:var(--accent); border:1px solid var(--border);">N</td>
+            </tr>
+          </table>
+        </div>
+
+        <h3 style="margin-top:2rem;">📐 The Vigenère Square (Tabula Recta)</h3>
+        <p>
+          The 26×26 table below — known as the <em>tabula recta</em> — encodes all possible
+          Caesar-shifted alphabets. To encrypt letter <strong>P</strong> with key letter
+          <strong>K</strong>: find row <em>K</em>, column <em>P</em> — the cell is the
+          ciphertext letter. Decryption reverses the lookup.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Polyalphabetic Substitution</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key Space</div>
+            <div class="info-value">26<sup>n</sup> keys for keyword length n</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security</div>
+            <div class="info-value">Weak against Kasiski &amp; IoC analysis</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Special Cases</div>
+            <div class="info-value">key=single letter → Caesar; key=message length → one-time pad</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:2rem;">⚠️ Weaknesses</h3>
+        <ul style="color:var(--text-secondary); padding-left:1.5rem; margin-top:0.5rem;">
+          <li><strong>Kasiski Examination</strong> — repeated trigrams in the ciphertext reveal the key length.</li>
+          <li><strong>Index of Coincidence</strong> — statistical measure distinguishes polyalphabetic from random text and estimates key length.</li>
+          <li><strong>Column frequency analysis</strong> — once key length is known, each column is a simple Caesar cipher solvable by frequency analysis.</li>
+          <li>A random key as long as the message (one-time pad) is unbreakable, but the Vigenère cipher typically uses a short repeated keyword.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>vigenere_cipher.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""Vigenère Cipher — Encrypt, Decrypt &amp; Index of Coincidence"""</span>
+
+
+<span class="keyword">def</span> <span class="function">sanitize_key</span>(key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Keep only alpha characters, uppercase."""</span>
+    <span class="keyword">return</span> <span class="string">""</span>.join(c.upper() <span class="keyword">for</span> c <span class="keyword">in</span> key <span class="keyword">if</span> c.isalpha()) <span class="keyword">or</span> <span class="string">"A"</span>
+
+
+<span class="keyword">def</span> <span class="function">vigenere_encrypt</span>(plaintext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt using E(P_i) = (P_i + K_{i mod n}) mod 26."""</span>
+    k = sanitize_key(key)
+    result = []
+    ki = <span class="number">0</span>
+    <span class="keyword">for</span> ch <span class="keyword">in</span> plaintext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            x  = ord(ch) - base
+            kx = ord(k[ki % len(k)]) - ord(<span class="string">'A'</span>)
+            result.append(chr(base + (x + kx) % <span class="number">26</span>))
+            ki += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">vigenere_decrypt</span>(ciphertext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt using D(C_i) = (C_i - K_{i mod n} + 26) mod 26."""</span>
+    k = sanitize_key(key)
+    result = []
+    ki = <span class="number">0</span>
+    <span class="keyword">for</span> ch <span class="keyword">in</span> ciphertext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            x  = ord(ch) - base
+            kx = ord(k[ki % len(k)]) - ord(<span class="string">'A'</span>)
+            result.append(chr(base + (x - kx + <span class="number">26</span>) % <span class="number">26</span>))
+            ki += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">index_of_coincidence</span>(text: <span class="type">str</span>) -> <span class="type">float</span>:
+    <span class="comment">"""IoC = Σ fi(fi-1) / N(N-1). Value ~0.067 for English, ~0.038 for random."""</span>
+    letters = [c.upper() <span class="keyword">for</span> c <span class="keyword">in</span> text <span class="keyword">if</span> c.isalpha()]
+    n = len(letters)
+    <span class="keyword">if</span> n < <span class="number">2</span>:
+        <span class="keyword">return</span> <span class="number">0.0</span>
+    freq = {}
+    <span class="keyword">for</span> c <span class="keyword">in</span> letters:
+        freq[c] = freq.get(c, <span class="number">0</span>) + <span class="number">1</span>
+    <span class="keyword">return</span> sum(f * (f - <span class="number">1</span>) <span class="keyword">for</span> f <span class="keyword">in</span> freq.values()) / (n * (n - <span class="number">1</span>))
+
+
+<span class="keyword">def</span> <span class="function">estimate_key_length</span>(ciphertext: <span class="type">str</span>, max_len: <span class="type">int</span> = <span class="number">12</span>) -> <span class="type">int</span>:
+    <span class="comment">"""Try key lengths 1..max_len; return the one whose avg column IoC is closest to English."""</span>
+    letters = [c.upper() <span class="keyword">for</span> c <span class="keyword">in</span> ciphertext <span class="keyword">if</span> c.isalpha()]
+    best_l, best_dist = <span class="number">1</span>, float(<span class="string">"inf"</span>)
+    <span class="keyword">for</span> L <span class="keyword">in</span> range(<span class="number">1</span>, max_len + <span class="number">1</span>):
+        groups = [letters[g::L] <span class="keyword">for</span> g <span class="keyword">in</span> range(L)]
+        avg_ioc = sum(index_of_coincidence(g) <span class="keyword">for</span> g <span class="keyword">in</span> groups) / L
+        <span class="keyword">if</span> abs(avg_ioc - <span class="number">0.0667</span>) < best_dist:
+            best_dist = abs(avg_ioc - <span class="number">0.0667</span>)
+            best_l = L
+    <span class="keyword">return</span> best_l
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message   = <span class="string">"HELLO WORLD"</span>
+    key       = <span class="string">"KEY"</span>
+
+    encrypted = vigenere_encrypt(message, key)
+    decrypted = vigenere_decrypt(encrypted, key)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Key       : {key}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)
+    print(<span class="string">f"IoC       : {index_of_coincidence(encrypted):.4f}"</span>)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>vigenere_cipher.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// Vigenère Cipher — Encrypt &amp; Decrypt (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;cctype&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="type">string</span> <span class="function">sanitizeKey</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; key) {
+    <span class="type">string</span> k;
+    <span class="keyword">for</span> (<span class="type">char</span> c : key)
+        <span class="keyword">if</span> (isalpha(c)) k += toupper(c);
+    <span class="keyword">return</span> k.empty() ? <span class="string">"A"</span> : k;
+}
+
+<span class="type">string</span> <span class="function">vigenereEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="keyword">const</span> <span class="type">string</span>&amp; rawKey) {
+    <span class="type">string</span> k = sanitizeKey(rawKey);
+    <span class="type">string</span> result = text;
+    <span class="type">int</span> ki = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> x  = ch - base;
+            <span class="type">int</span> kx = k[ki % k.size()] - <span class="string">'A'</span>;
+            ch = base + (x + kx) % <span class="number">26</span>;
+            ki++;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">string</span> <span class="function">vigenereDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="keyword">const</span> <span class="type">string</span>&amp; rawKey) {
+    <span class="type">string</span> k = sanitizeKey(rawKey);
+    <span class="type">string</span> result = text;
+    <span class="type">int</span> ki = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> x  = ch - base;
+            <span class="type">int</span> kx = k[ki % k.size()] - <span class="string">'A'</span>;
+            ch = base + ((x - kx + <span class="number">26</span>) % <span class="number">26</span>);
+            ki++;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message = <span class="string">"HELLO WORLD"</span>;
+    <span class="type">string</span> key     = <span class="string">"KEY"</span>;
+
+    <span class="type">string</span> encrypted = vigenereEncrypt(message, key);
+    <span class="type">string</span> decrypted = vigenereDecrypt(encrypted, key);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Key       : "</span> &lt;&lt; key       &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 4: CRYPTANALYSIS ===================== -->
+    <div class="tab-panel" id="tab-cryptanalysis">
+      <div class="brute-force-section">
+        <h3>🔬 Cryptanalysis — Index of Coincidence</h3>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1.5rem;">
+          True brute force is impractical for Vigenère (26<sup>n</sup> keys for length n).
+          Instead, the <strong>Index of Coincidence (IoC)</strong> is used to estimate the
+          key length. For each candidate length <em>L</em>, the ciphertext is split into
+          <em>L</em> columns — each a Caesar cipher — and the average column IoC is computed.
+          The length whose IoC is closest to English (~0.067) is most likely correct.
+        </p>
+
+        <div class="form-group">
+          <label for="brute-input">Ciphertext to Analyse</label>
+          <textarea id="brute-input" rows="3" placeholder="Paste ciphertext here…">RIJVS UYVJN</textarea>
+        </div>
+
+        <button class="btn btn-primary" id="btn-brute" style="margin-bottom:1.75rem;">
+          🔬 Analyse — Estimate Key Length
+        </button>
+
+        <div id="crypto-output"><!-- filled by JS --></div>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> ·
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/vigenere.js"></script>
+</body>
+</html>

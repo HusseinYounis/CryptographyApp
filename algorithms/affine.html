@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affine Cipher — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>Affine Cipher</span>
+      </div>
+      <h1>✖️ Affine Cipher</h1>
+      <p class="subtitle">
+        A monoalphabetic substitution cipher that uses a linear function — multiply then shift — over modular arithmetic.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+      <button class="tab-btn" data-tab="bruteforce">🔓 Brute Force</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <div class="interactive-panel">
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">HELLO WORLD</textarea>
+          </div>
+
+          <!-- Key a -->
+          <div class="form-group">
+            <label>Key <em>a</em> — multiplier (must be coprime with 26)</label>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;" id="a-buttons">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <!-- Key b -->
+          <div class="form-group">
+            <label>Key <em>b</em> — shift (0 – 25)</label>
+            <div class="key-slider">
+              <input type="range" id="key-b-slider" min="0" max="25" value="3" />
+              <span class="key-value" id="key-b-display">3</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+
+          <!-- Invalid key warning -->
+          <div id="key-warning" style="display:none; margin-top:0.75rem; padding:0.6rem 1rem;
+               background:rgba(239,68,68,0.1); border:1px solid var(--danger);
+               border-radius:8px; color:var(--danger); font-size:0.85rem;">
+            ⚠️ Key <em>a</em> must be coprime with 26. Valid values: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom: 1.25rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text">RCLLA OAPLX</span>
+          </div>
+
+          <!-- Alphabet mapping visual -->
+          <h3>🔤 Alphabet Mapping</h3>
+          <div class="alphabet-visual" id="alphabet-visual">
+            <div class="alpha-row plain"   id="alpha-plain"></div>
+            <div class="alpha-row cipher"  id="alpha-cipher"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-step visualization -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Frequency Analysis -->
+      <div class="panel-box">
+        <h3>📊 Letter Frequency Analysis</h3>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Compare input vs. output letter frequencies. Affine cipher preserves the relative
+          frequency distribution of letters, making it vulnerable to frequency analysis.
+        </p>
+        <div class="freq-container" id="freq-chart">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How the Affine Cipher Works</h3>
+
+        <p>
+          The <strong>Affine Cipher</strong> is a <em>monoalphabetic substitution cipher</em>
+          that maps each letter using a linear function over modular arithmetic.
+          It generalises the Caesar cipher — when <em>a</em> = 1 it reduces exactly to a Caesar shift.
+        </p>
+
+        <div class="formula-box">
+          <code>E(x) = (a · x + b) mod 26</code><br/>
+          <code>D(x) = a<sup>−1</sup> · (x − b) mod 26</code>
+        </div>
+
+        <p>
+          Where <strong>x</strong> is the letter's position (A = 0, B = 1, … Z = 25),
+          <strong>a</strong> is the multiplicative key (must be coprime with 26 so that
+          its modular inverse exists), and <strong>b</strong> is the additive shift.
+          <strong>a<sup>−1</sup></strong> is the modular multiplicative inverse of <em>a</em> mod 26.
+        </p>
+
+        <h3 style="margin-top: 2rem;">🔑 Valid Values for <em>a</em></h3>
+        <p>
+          Key <em>a</em> must satisfy <code>gcd(a, 26) = 1</code>.
+          Since 26 = 2 × 13, <em>a</em> must be odd and not a multiple of 13:
+        </p>
+        <p style="margin-top:0.5rem;">
+          <code style="color:var(--accent);">1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25</code>
+          &nbsp;— 12 valid values, giving 12 × 26 = <strong>312</strong> unique keys.
+        </p>
+
+        <h3 style="margin-top: 2rem;">🔐 Example (a = 5, b = 8)</h3>
+        <p>
+          Encrypting <code style="color:var(--warning);">HELLO</code>:<br/>
+          H(7)  → (5·7 + 8) mod 26 = 43 mod 26 = 17 → <code style="color:var(--accent);">R</code><br/>
+          E(4)  → (5·4 + 8) mod 26 = 28 mod 26 =  2 → <code style="color:var(--accent);">C</code><br/>
+          L(11) → (5·11+ 8) mod 26 = 63 mod 26 = 11 → <code style="color:var(--accent);">L</code><br/>
+          L(11) → 11 → <code style="color:var(--accent);">L</code><br/>
+          O(14) → (5·14+ 8) mod 26 = 78 mod 26 = 0  → <code style="color:var(--accent);">A</code>
+        </p>
+        <p style="margin-top:0.5rem;">
+          <code style="color:var(--warning);">HELLO</code> →
+          <code style="color:var(--accent);">RCLLA</code>
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Monoalphabetic Substitution</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key Space</div>
+            <div class="info-value">312 unique keys (12 × 26)</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security</div>
+            <div class="info-value">Very weak — breakable by brute force and frequency analysis</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Generalises</div>
+            <div class="info-value">Caesar (a=1), Atbash (a=25, b=0), ROT13 (a=1, b=13)</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚠️ Weaknesses</h3>
+        <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Only 312 possible keys — brute force is instantaneous.</li>
+          <li>Monoalphabetic — same plaintext letter always maps to the same ciphertext letter.</li>
+          <li>Vulnerable to frequency analysis (letter frequencies are merely permuted).</li>
+          <li>Provides no real security in modern contexts.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>affine_cipher.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""Affine Cipher — Encrypt &amp; Decrypt"""</span>
+<span class="keyword">from</span> math <span class="keyword">import</span> gcd
+
+
+<span class="keyword">def</span> <span class="function">mod_inverse</span>(a: <span class="type">int</span>, m: <span class="type">int</span>) -> <span class="type">int</span>:
+    <span class="comment">"""Extended Euclidean algorithm to find modular inverse of a mod m."""</span>
+    <span class="keyword">for</span> x <span class="keyword">in</span> range(<span class="number">1</span>, m):
+        <span class="keyword">if</span> (a * x) % m == <span class="number">1</span>:
+            <span class="keyword">return</span> x
+    <span class="keyword">raise</span> <span class="type">ValueError</span>(<span class="string">f"No modular inverse for a={a} mod {m}"</span>)
+
+
+<span class="keyword">def</span> <span class="function">affine_encrypt</span>(plaintext: <span class="type">str</span>, a: <span class="type">int</span>, b: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt using E(x) = (a*x + b) mod 26."""</span>
+    <span class="keyword">if</span> gcd(a, <span class="number">26</span>) != <span class="number">1</span>:
+        <span class="keyword">raise</span> <span class="type">ValueError</span>(<span class="string">f"Key 'a'={a} must be coprime with 26"</span>)
+    result = []
+    <span class="keyword">for</span> ch <span class="keyword">in</span> plaintext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            x = ord(ch) - base
+            result.append(chr(base + (a * x + b) % <span class="number">26</span>))
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">affine_decrypt</span>(ciphertext: <span class="type">str</span>, a: <span class="type">int</span>, b: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt using D(x) = a_inv * (x - b) mod 26."""</span>
+    a_inv = mod_inverse(a, <span class="number">26</span>)
+    result = []
+    <span class="keyword">for</span> ch <span class="keyword">in</span> ciphertext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            x = ord(ch) - base
+            result.append(chr(base + (a_inv * (x - b)) % <span class="number">26</span>))
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">brute_force</span>(ciphertext: <span class="type">str</span>):
+    <span class="comment">"""Try all 312 valid (a, b) key pairs."""</span>
+    valid_a = [a <span class="keyword">for</span> a <span class="keyword">in</span> range(<span class="number">1</span>, <span class="number">26</span>) <span class="keyword">if</span> gcd(a, <span class="number">26</span>) == <span class="number">1</span>]
+    <span class="keyword">for</span> a <span class="keyword">in</span> valid_a:
+        <span class="keyword">for</span> b <span class="keyword">in</span> range(<span class="number">26</span>):
+            print(<span class="string">f"a={a:2d}, b={b:2d}: {affine_decrypt(ciphertext, a, b)}"</span>)
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message = <span class="string">"HELLO WORLD"</span>
+    a, b    = <span class="number">5</span>, <span class="number">8</span>
+
+    encrypted = affine_encrypt(message, a, b)
+    decrypted = affine_decrypt(encrypted, a, b)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>affine_cipher.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// Affine Cipher — Encrypt &amp; Decrypt (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdexcept&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="type">int</span> <span class="function">gcd</span>(<span class="type">int</span> a, <span class="type">int</span> b) { <span class="keyword">return</span> b == <span class="number">0</span> ? a : gcd(b, a % b); }
+
+<span class="type">int</span> <span class="function">modInverse</span>(<span class="type">int</span> a, <span class="type">int</span> m) {
+    <span class="keyword">for</span> (<span class="type">int</span> x = <span class="number">1</span>; x &lt; m; x++)
+        <span class="keyword">if</span> ((a * x) % m == <span class="number">1</span>) <span class="keyword">return</span> x;
+    <span class="keyword">throw</span> invalid_argument(<span class="string">"No modular inverse"</span>);
+}
+
+<span class="type">string</span> <span class="function">affineEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="type">int</span> a, <span class="type">int</span> b) {
+    <span class="keyword">if</span> (gcd(a, <span class="number">26</span>) != <span class="number">1</span>)
+        <span class="keyword">throw</span> invalid_argument(<span class="string">"Key 'a' must be coprime with 26"</span>);
+    <span class="type">string</span> result = text;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> x = ch - base;
+            ch = base + (a * x + b) % <span class="number">26</span>;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">string</span> <span class="function">affineDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="type">int</span> a, <span class="type">int</span> b) {
+    <span class="type">int</span> aInv = modInverse(a, <span class="number">26</span>);
+    <span class="type">string</span> result = text;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> x = ch - base;
+            ch = base + ((aInv * (x - b)) % <span class="number">26</span> + <span class="number">26</span>) % <span class="number">26</span>;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message = <span class="string">"HELLO WORLD"</span>;
+    <span class="type">int</span> a = <span class="number">5</span>, b = <span class="number">8</span>;
+
+    <span class="type">string</span> encrypted = affineEncrypt(message, a, b);
+    <span class="type">string</span> decrypted = affineDecrypt(encrypted, a, b);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 4: BRUTE FORCE ===================== -->
+    <div class="tab-panel" id="tab-bruteforce">
+      <div class="brute-force-section">
+        <h3>🔓 Brute Force Attack</h3>
+        <p style="color: var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+          There are only 312 valid key pairs (12 valid <em>a</em> values × 26 <em>b</em> values).
+          Enter ciphertext and click <strong>Attack</strong> to try every combination.
+          Rows likely to be English are highlighted.
+        </p>
+
+        <div class="form-group">
+          <label for="brute-input">Ciphertext to Crack</label>
+          <textarea id="brute-input" rows="2" placeholder="Enter ciphertext…">RCLLA OAPLX</textarea>
+        </div>
+
+        <button class="btn btn-primary" id="btn-brute" style="margin-bottom:1.5rem;">⚔️ Attack — Try All 312 Keys</button>
+
+        <table class="brute-table" id="brute-table">
+          <thead>
+            <tr>
+              <th>a</th>
+              <th>b</th>
+              <th>Decrypted Text</th>
+            </tr>
+          </thead>
+          <tbody id="brute-tbody">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> ·
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/affine.js"></script>
+</body>
+</html>

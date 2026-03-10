@@ -1062,3 +1062,99 @@ body {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ===== VIGENÈRE SQUARE ===== */
+.vigenere-square-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  scrollbar-width: thin;
+}
+
+.vigenere-square {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1;
+  width: max-content;
+}
+
+.vigenere-square th,
+.vigenere-square td {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid rgba(45, 58, 80, 0.5);
+}
+
+/* Corner blank cell */
+.sq-corner {
+  background: var(--bg-primary);
+  border-color: transparent !important;
+}
+
+/* Column/row header labels */
+.sq-header {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-weight: 700;
+  position: sticky;
+  z-index: 2;
+}
+
+thead .sq-header {
+  top: 0;
+}
+
+.sq-row-header {
+  left: 0;
+  z-index: 3;
+}
+
+/* Regular data cells */
+.sq-cell {
+  color: var(--text-muted);
+  background: var(--bg-card);
+  transition: background 0.08s, color 0.08s;
+  font-weight: 500;
+}
+
+/* Highlighted row (key letter) */
+.sq-cell.sq-hl-row {
+  background: rgba(124, 58, 237, 0.12);
+  color: #c4b5fd;
+}
+
+/* Highlighted column (plain letter) */
+.sq-cell.sq-hl-col {
+  background: rgba(245, 158, 11, 0.10);
+  color: var(--warning);
+}
+
+/* Intersection cell (cipher letter) */
+.sq-cell.sq-hl-cell {
+  background: var(--accent) !important;
+  color: var(--bg-primary) !important;
+  font-weight: 800;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 8px var(--accent-glow);
+  z-index: 1;
+  position: relative;
+}
+
+/* Highlighted header */
+th.sq-hl-header {
+  color: var(--accent) !important;
+  background: rgba(0, 212, 255, 0.15) !important;
+}
+
+/* Selected step row */
+.step-row.step-selected {
+  background: rgba(0, 212, 255, 0.08) !important;
+  border-radius: 6px;
+  outline: 1px solid rgba(0, 212, 255, 0.2);
+}
