@@ -91,17 +91,17 @@
         </div>
       </div>
 
-      <!-- Rail Fence — Coming Soon -->
-      <div class="algo-card" style="cursor: default; opacity: 0.55;">
-        <span class="coming-soon">Coming Soon</span>
+      <!-- Rail Fence — LIVE -->
+      <a href="algorithms/railfence.html" class="algo-card">
         <span class="card-icon">🚃</span>
         <h3>Rail Fence Cipher</h3>
-        <p>A transposition cipher that writes the message in a zigzag pattern across multiple rails.</p>
+        <p>A transposition cipher that writes the message in a zigzag pattern across multiple rails, then reads each rail in order.</p>
         <div class="card-tags">
           <span class="tag">Transposition</span>
           <span class="tag">Zigzag</span>
+          <span class="tag">Interactive</span>
         </div>
-      </div>
+      </a>
 
       <!-- Hill Cipher — Coming Soon -->
       <div class="algo-card" style="cursor: default; opacity: 0.55;">
@@ -114,6 +114,30 @@
           <span class="tag">Linear Algebra</span>
         </div>
       </div>
+
+      <!-- Columnar Transposition — LIVE -->
+      <a href="algorithms/columnar.html" class="algo-card">
+        <span class="card-icon">📋</span>
+        <h3>Columnar Transposition</h3>
+        <p>Text is written in rows and read column by column according to the alphabetical order of a keyword.</p>
+        <div class="card-tags">
+          <span class="tag">Transposition</span>
+          <span class="tag">Keyword</span>
+          <span class="tag">Interactive</span>
+        </div>
+      </a>
+
+      <!-- One-Time Pad — LIVE -->
+      <a href="algorithms/otp.html" class="algo-card">
+        <span class="card-icon">🔒</span>
+        <h3>One-Time Pad</h3>
+        <p>The only cipher with proven perfect secrecy — a truly random key as long as the message, used exactly once, yields an unbreakable cipher.</p>
+        <div class="card-tags">
+          <span class="tag">Perfect Secrecy</span>
+          <span class="tag">Random Key</span>
+          <span class="tag">Interactive</span>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -124,6 +148,18 @@
       <h2>Modern Ciphers</h2>
     </div>
     <div class="algo-grid">
+      <a href="algorithms/stream.html" class="algo-card">
+        <span class="card-icon">🌊</span>
+        <h3>Stream Ciphers</h3>
+        <p>Encrypt data byte-by-byte with a pseudo-random keystream. Covers nonces, keystream reuse attacks, bit-flipping, and authenticated encryption (AES-GCM, ChaCha20-Poly1305).</p>
+        <div class="card-tags">
+          <span class="tag">XOR</span>
+          <span class="tag">Nonce</span>
+          <span class="tag">AEAD</span>
+          <span class="tag">Interactive</span>
+        </div>
+      </a>
+
       <div class="algo-card" style="cursor: default; opacity: 0.55;">
         <span class="coming-soon">Coming Soon</span>
         <span class="card-icon">🏗️</span>

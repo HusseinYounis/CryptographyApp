@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One-Time Pad — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── OTP-specific styles ── */
+    .key-counter {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+    .key-error-msg {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-top: 0.4rem;
+    }
+    .otp-key-wrap {
+      position: relative;
+    }
+    .otp-key-wrap textarea {
+      padding-right: 120px;
+    }
+    .btn-gen-key {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid #7c3aed;
+      color: #a78bfa;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn-gen-key:hover {
+      background: rgba(124, 58, 237, 0.3);
+    }
+    /* perfect secrecy callout */
+    .otp-callout {
+      background: rgba(0, 212, 255, 0.06);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+    .otp-callout strong { color: var(--accent); }
+    /* rf helpers reused */
+    .rf-step-desc {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin: 0.75rem 0 0.5rem;
+    }
+    .rf-steps-encrypt { display: flex; flex-direction: column; gap: 0.4rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>One-Time Pad</span>
+      </div>
+      <h1>🔒 One-Time Pad</h1>
+      <p class="subtitle">
+        The only cipher proven to be <strong>perfectly secret</strong> — a random key as
+        long as the message, used exactly once, makes the ciphertext carry zero information
+        about the plaintext.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <div class="interactive-panel">
+
+        <!-- Left: inputs -->
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">HELLO WORLD</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="key-input">One-Time Key <span style="color:var(--text-muted); font-weight:400;">(must be ≥ as many letters as the message)</span></label>
+            <div class="otp-key-wrap">
+              <textarea id="key-input" rows="2"
+                placeholder="Enter key letters, or click Generate…"
+                style="font-family:var(--font-mono); font-size:0.9rem; letter-spacing:0.1em; resize:vertical;"></textarea>
+              <button class="btn-gen-key" id="btn-gen-key">🎲 Generate</button>
+            </div>
+            <div class="key-counter" id="key-counter">0 / 0 letters</div>
+            <div class="key-error-msg" id="key-error"></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right: output + per-character table -->
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom: 1.25rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text"></span>
+          </div>
+
+          <h3>📊 Character Mapping Table</h3>
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+            Shows how each letter is transformed: plaintext position + key position (mod 26) → ciphertext.
+          </p>
+          <div id="mapping-table" style="overflow-x:auto;"></div>
+        </div>
+      </div>
+
+      <!-- Step-by-step -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output"></div>
+      </div>
+
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How the One-Time Pad Works</h3>
+
+        <p>
+          The <strong>One-Time Pad (OTP)</strong> was independently invented by Frank Miller (1882)
+          and Gilbert Vernam (1917). It is the <em>only</em> encryption scheme that has been
+          <strong>mathematically proven to be perfectly secret</strong> — a result established by
+          Claude Shannon in 1949.
+        </p>
+
+        <div class="otp-callout">
+          <strong>Perfect Secrecy (Shannon, 1949):</strong> A cipher has perfect secrecy if and only if
+          for every possible plaintext <em>m</em> and every possible ciphertext <em>c</em>,
+          the probability of <em>m</em> given <em>c</em> equals the prior probability of <em>m</em>.
+          In other words, seeing the ciphertext gives an attacker <strong>zero information</strong> about
+          the plaintext.
+        </div>
+
+        <h3 style="margin-top: 2rem;">✏️ The Algorithm</h3>
+        <p>Working over the 26-letter alphabet (A=0 … Z=25):</p>
+
+        <div class="formula-box">
+          <code>E(P<sub>i</sub>) = (P<sub>i</sub> + K<sub>i</sub>) mod 26</code><br />
+          <code>D(C<sub>i</sub>) = (C<sub>i</sub> − K<sub>i</sub> + 26) mod 26</code>
+        </div>
+
+        <p>
+          Where <strong>P<sub>i</sub></strong> is the i-th plaintext letter position,
+          <strong>K<sub>i</sub></strong> is the i-th key letter position (chosen uniformly at random),
+          and <strong>C<sub>i</sub></strong> is the ciphertext letter. The binary version uses
+          XOR: <code>C<sub>i</sub> = P<sub>i</sub> ⊕ K<sub>i</sub></code>.
+        </p>
+
+        <h3 style="margin-top: 2rem;">🔐 Worked Example</h3>
+        <div style="overflow-x:auto; margin:1rem 0;">
+          <table style="border-collapse:collapse; font-family:var(--font-mono); font-size:0.88rem; min-width:520px;">
+            <tr>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Plaintext</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--warning); border:1px solid var(--border);">H(7)</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--warning); border:1px solid var(--border);">E(4)</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--warning); border:1px solid var(--border);">L(11)</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--warning); border:1px solid var(--border);">L(11)</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--warning); border:1px solid var(--border);">O(14)</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Key</td>
+              <td style="padding:0.35rem 0.6rem; color:#a78bfa; border:1px solid var(--border);">X(23)</td>
+              <td style="padding:0.35rem 0.6rem; color:#a78bfa; border:1px solid var(--border);">M(12)</td>
+              <td style="padding:0.35rem 0.6rem; color:#a78bfa; border:1px solid var(--border);">C(2)</td>
+              <td style="padding:0.35rem 0.6rem; color:#a78bfa; border:1px solid var(--border);">K(10)</td>
+              <td style="padding:0.35rem 0.6rem; color:#a78bfa; border:1px solid var(--border);">Q(16)</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">P+K mod 26</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-secondary); border:1px solid var(--border);">30→4</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-secondary); border:1px solid var(--border);">16</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-secondary); border:1px solid var(--border);">13</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-secondary); border:1px solid var(--border);">21</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-secondary); border:1px solid var(--border);">30→4</td>
+            </tr>
+            <tr>
+              <td style="padding:0.35rem 0.6rem; color:var(--text-muted); border:1px solid var(--border); font-weight:600;">Ciphertext</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--accent); border:1px solid var(--border);">E</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--accent); border:1px solid var(--border);">Q</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--accent); border:1px solid var(--border);">N</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--accent); border:1px solid var(--border);">V</td>
+              <td style="padding:0.35rem 0.6rem; color:var(--accent); border:1px solid var(--border);">E</td>
+            </tr>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚙️ Three Requirements for Perfect Secrecy</h3>
+        <ol style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem; line-height: 2.3;">
+          <li><strong style="color:var(--text-primary);">Truly random key</strong> — every key letter must be drawn uniformly at random, not from a PRNG seeded with a small value.</li>
+          <li><strong style="color:var(--text-primary);">Key as long as the message</strong> — shorter keys force reuse, immediately breaking the security proof.</li>
+          <li><strong style="color:var(--text-primary);">Key used exactly once</strong> — reusing a key (a "two-time pad") allows an attacker to XOR two ciphertexts together, cancelling the key and recovering plaintext information.</li>
+        </ol>
+
+        <h3 style="margin-top: 2rem;">💡 Why It Is Unbreakable</h3>
+        <p style="color: var(--text-secondary);">
+          For any ciphertext <code>C</code>, every possible plaintext <code>P</code> of the same length can be
+          produced by some key. Because the key is chosen uniformly at random and used only once,
+          each plaintext is equally likely — an adversary cannot distinguish the real plaintext from
+          any other. No amount of computation changes this: the security is <em>information-theoretic</em>,
+          not computational.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Symmetric / Stream cipher</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key length</div>
+            <div class="info-value">Exactly = message length</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security model</div>
+            <div class="info-value">Information-theoretic (perfect secrecy)</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Breakable?</div>
+            <div class="info-value">No — when used correctly</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">First published</div>
+            <div class="info-value">Vernam patent, 1919</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Historical uses</div>
+            <div class="info-value">Diplomatic hotlines, Cold War spy agencies</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚠️ Practical Weaknesses</h3>
+        <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem;">
+          <li><strong>Key distribution problem</strong> — the key is as large as the data; securely exchanging it requires an already-secure channel, which partly defeats the purpose.</li>
+          <li><strong>Two-time pad attack</strong> — if the same key is reused for two messages, <code>C₁ ⊕ C₂ = P₁ ⊕ P₂</code>. Combined with the statistical properties of natural language, this immediately recovers both plaintexts.</li>
+          <li><strong>Key management &amp; authenticity</strong> — the cipher provides no integrity; an attacker who knows the plaintext can flip any bit and produce a valid ciphertext for a different message.</li>
+          <li><strong>Scalability</strong> — generating, storing, and securely destroying gigabytes of truly random key material for every conversation is infeasible at internet scale.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">📌 Historical Context</h3>
+        <p style="color: var(--text-secondary);">
+          After World War II the Soviet Union re-used OTP key pages for espionage traffic due
+          to a wartime paper shortage. The resulting two-time pads were exploited by the
+          US/UK <strong>VENONA project</strong> (1943–1980), which decrypted thousands of
+          KGB and GRU messages and identified several spies including Julius and Ethel Rosenberg.
+          It remains the most dramatic real-world demonstration of the two-time pad attack.
+          Today, OTP principles underpin modern stream ciphers (e.g., ChaCha20) — the difference
+          being that stream ciphers use a short cryptographic key to <em>generate</em> a long
+          pseudo-random keystream rather than physically exchanging a truly random one.
+        </p>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>one_time_pad.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""One-Time Pad — Alphabetic variant (mod 26) with secure key generation"""</span>
+<span class="keyword">import</span> secrets
+<span class="keyword">import</span> string
+
+
+<span class="keyword">def</span> <span class="function">generate_key</span>(length: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Generate a cryptographically secure random alphabetic key."""</span>
+    <span class="keyword">return</span> <span class="string">""</span>.join(secrets.choice(string.ascii_uppercase) <span class="keyword">for</span> _ <span class="keyword">in</span> range(length))
+
+
+<span class="keyword">def</span> <span class="function">alpha_chars</span>(text: <span class="type">str</span>) -> <span class="type">int</span>:
+    <span class="comment">"""Count alphabetic characters in text."""</span>
+    <span class="keyword">return</span> sum(<span class="number">1</span> <span class="keyword">for</span> c <span class="keyword">in</span> text <span class="keyword">if</span> c.isalpha())
+
+
+<span class="keyword">def</span> <span class="function">otp_encrypt</span>(plaintext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt using E(P_i) = (P_i + K_i) mod 26.
+    Non-alphabetic characters are kept unchanged and consume no key letter."""</span>
+    k = [c.upper() <span class="keyword">for</span> c <span class="keyword">in</span> key <span class="keyword">if</span> c.isalpha()]
+    <span class="keyword">if</span> len(k) &lt; alpha_chars(plaintext):
+        <span class="keyword">raise</span> ValueError(<span class="string">"Key is shorter than the message."</span>)
+
+    result, ki = [], <span class="number">0</span>
+    <span class="keyword">for</span> ch <span class="keyword">in</span> plaintext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            p  = ord(ch.upper()) - ord(<span class="string">'A'</span>)
+            kv = ord(k[ki]) - ord(<span class="string">'A'</span>)
+            result.append(chr(base + (p + kv) % <span class="number">26</span>))
+            ki += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">otp_decrypt</span>(ciphertext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt using D(C_i) = (C_i - K_i + 26) mod 26."""</span>
+    k = [c.upper() <span class="keyword">for</span> c <span class="keyword">in</span> key <span class="keyword">if</span> c.isalpha()]
+    <span class="keyword">if</span> len(k) &lt; alpha_chars(ciphertext):
+        <span class="keyword">raise</span> ValueError(<span class="string">"Key is shorter than the ciphertext."</span>)
+
+    result, ki = [], <span class="number">0</span>
+    <span class="keyword">for</span> ch <span class="keyword">in</span> ciphertext:
+        <span class="keyword">if</span> ch.isalpha():
+            base = ord(<span class="string">'A'</span>) <span class="keyword">if</span> ch.isupper() <span class="keyword">else</span> ord(<span class="string">'a'</span>)
+            c  = ord(ch.upper()) - ord(<span class="string">'A'</span>)
+            kv = ord(k[ki]) - ord(<span class="string">'A'</span>)
+            result.append(chr(base + (c - kv + <span class="number">26</span>) % <span class="number">26</span>))
+            ki += <span class="number">1</span>
+        <span class="keyword">else</span>:
+            result.append(ch)
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message   = <span class="string">"HELLO WORLD"</span>
+    key       = generate_key(alpha_chars(message))   <span class="comment"># fresh random key</span>
+
+    encrypted = otp_encrypt(message, key)
+    decrypted = otp_decrypt(encrypted, key)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Key       : {key}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)
+    print(<span class="string">f"Match     : {message == decrypted}"</span>)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>one_time_pad.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// One-Time Pad — Alphabetic variant (mod 26) with secure key generation (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;random&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdexcept&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;cctype&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="comment">/* Cryptographically random alphabetic key using std::random_device */</span>
+<span class="type">string</span> <span class="function">generateKey</span>(<span class="type">int</span> len) {
+    random_device rd;
+    mt19937 rng(rd());
+    uniform_int_distribution&lt;<span class="type">int</span>&gt; dist(<span class="number">0</span>, <span class="number">25</span>);
+    <span class="type">string</span> key(len, <span class="string">' '</span>);
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; c : key) c = <span class="string">'A'</span> + dist(rng);
+    <span class="keyword">return</span> key;
+}
+
+<span class="type">int</span> <span class="function">alphaCount</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; s) {
+    <span class="type">int</span> n = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">char</span> c : s) <span class="keyword">if</span> (isalpha(c)) n++;
+    <span class="keyword">return</span> n;
+}
+
+<span class="type">string</span> <span class="function">otpEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="keyword">const</span> <span class="type">string</span>&amp; rawKey) {
+    <span class="comment">/* Collect alpha-only key letters */</span>
+    <span class="type">string</span> key;
+    <span class="keyword">for</span> (<span class="type">char</span> c : rawKey) <span class="keyword">if</span> (isalpha(c)) key += toupper(c);
+    <span class="keyword">if</span> ((<span class="type">int</span>)key.size() < alphaCount(text))
+        <span class="keyword">throw</span> invalid_argument(<span class="string">"Key is shorter than the message."</span>);
+
+    <span class="type">string</span> result = text;
+    <span class="type">int</span> ki = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> p  = toupper(ch) - <span class="string">'A'</span>;
+            <span class="type">int</span> kv = key[ki++]   - <span class="string">'A'</span>;
+            ch = base + (p + kv) % <span class="number">26</span>;
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">string</span> <span class="function">otpDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; cipher, <span class="keyword">const</span> <span class="type">string</span>&amp; rawKey) {
+    <span class="type">string</span> key;
+    <span class="keyword">for</span> (<span class="type">char</span> c : rawKey) <span class="keyword">if</span> (isalpha(c)) key += toupper(c);
+    <span class="keyword">if</span> ((<span class="type">int</span>)key.size() < alphaCount(cipher))
+        <span class="keyword">throw</span> invalid_argument(<span class="string">"Key is shorter than the ciphertext."</span>);
+
+    <span class="type">string</span> result = cipher;
+    <span class="type">int</span> ki = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">char</span>&amp; ch : result) {
+        <span class="keyword">if</span> (isalpha(ch)) {
+            <span class="type">char</span> base = isupper(ch) ? <span class="string">'A'</span> : <span class="string">'a'</span>;
+            <span class="type">int</span> c  = toupper(ch) - <span class="string">'A'</span>;
+            <span class="type">int</span> kv = key[ki++]   - <span class="string">'A'</span>;
+            ch = base + ((c - kv + <span class="number">26</span>) % <span class="number">26</span>);
+        }
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message = <span class="string">"HELLO WORLD"</span>;
+    <span class="type">string</span> key     = generateKey(alphaCount(message));
+
+    <span class="type">string</span> encrypted = otpEncrypt(message, key);
+    <span class="type">string</span> decrypted = otpDecrypt(encrypted, key);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Key       : "</span> &lt;&lt; key       &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+    cout &lt;&lt; boolalpha
+         &lt;&lt; <span class="string">"Match     : "</span> &lt;&lt; (message == decrypted) &lt;&lt; endl;
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> ·
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/otp.js"></script>
+</body>
+</html>

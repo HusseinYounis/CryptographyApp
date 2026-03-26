@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rail Fence Cipher — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Rail Fence specific styles ── */
+    .rf-grid-wrap {
+      overflow: hidden;
+    }
+    .rf-grid-scroll {
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+    .rf-grid-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: max-content;
+    }
+    .rf-grid-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .rf-cell {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .rf-cell.filled {
+      border: 1.5px solid;
+    }
+    .rf-cell.empty {
+      background: transparent;
+    }
+    .rf-dot {
+      color: var(--border);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .rf-rail-labels {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 0.5rem;
+    }
+    .rf-rail-label {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .rf-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      font-style: italic;
+    }
+    .rf-rail-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.6rem;
+      border-radius: 20px;
+      border: 1px solid;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      min-width: 60px;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rf-step-desc {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin: 0.75rem 0 0.5rem;
+    }
+    .rf-steps-encrypt,
+    .rf-steps-decrypt {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .rail-step {
+      gap: 0.75rem !important;
+      flex-wrap: wrap;
+    }
+    /* Grid layout for rf-grid (label + scroll side by side) */
+    .rf-grid-layout {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 6px;
+      align-items: start;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>Rail Fence Cipher</span>
+      </div>
+      <h1>🚃 Rail Fence Cipher</h1>
+      <p class="subtitle">
+        A classical transposition cipher that writes the message in a zigzag pattern across multiple "rails", then reads each rail in order to produce the ciphertext.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <div class="interactive-panel">
+        <!-- Input + Controls -->
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">WEAREDISCOVEREDRUNATONCE</textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Number of Rails (2 – 10)</label>
+            <div class="key-slider">
+              <input type="range" id="rails-slider" min="2" max="10" value="3" />
+              <span class="key-value" id="rails-display">3</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Output -->
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom: 1.25rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text"></span>
+          </div>
+
+          <!-- Zigzag Grid -->
+          <h3>🎯 Zigzag Rail Visualization</h3>
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+            Each column is one character. Filled cells show where the character sits on its rail.
+          </p>
+          <div id="zigzag-grid"></div>
+        </div>
+      </div>
+
+      <!-- Step-by-step visualization -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output"></div>
+      </div>
+
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How the Rail Fence Cipher Works</h3>
+
+        <p>
+          The <strong>Rail Fence Cipher</strong> is a <em>transposition cipher</em> — unlike substitution
+          ciphers, it does <strong>not change the letters</strong>. Instead, it rearranges (transposes)
+          the order of the characters by writing them diagonally across a number of imaginary "rails"
+          (rows), then reading them off row by row.
+        </p>
+
+        <h3 style="margin-top: 2rem;">✏️ Encryption Steps</h3>
+        <p>Given plaintext <code style="color:var(--warning);">WEAREDISCOVEREDRUNATONCE</code> with 3 rails:</p>
+
+        <div class="formula-box" style="font-family:var(--font-mono); line-height:2; white-space:pre; overflow-x:auto; font-size:0.88rem;">
+Rail 0: W . . . E . . . I . . . V . . . D . . . N . .
+Rail 1: . E . R . D . S . O . E . E . R . N . T . C .
+Rail 2: . . A . . . C . . . R . . . U . . . A . . . E</div>
+
+        <p style="margin-top:1rem;">
+          Reading row by row:<br/>
+          Rail 0: <code style="color:var(--accent);">WEIVDN</code><br/>
+          Rail 1: <code style="color:#f59e0b;">ERDSOEERC</code><br/>
+          Rail 2: <code style="color:#10b981;">ACRUAE</code><br/>
+          <strong>Ciphertext: </strong><code style="color:var(--accent);">WEIVDNERDSOEERNTCACRUAE</code>
+        </p>
+
+        <h3 style="margin-top: 2rem;">🔓 Decryption Steps</h3>
+        <ol style="color:var(--text-secondary); padding-left:1.5rem; margin-top:0.5rem; line-height:2;">
+          <li>Determine how many characters fall on each rail by simulating the zigzag pattern on the known ciphertext length.</li>
+          <li>Divide the ciphertext into segments of those lengths and assign each segment to the corresponding rail.</li>
+          <li>Re-trace the zigzag reading order, picking the next character from whichever rail is active at each position.</li>
+        </ol>
+
+        <div class="formula-box">
+          <code>Cycle length = 2 × (rails − 1)</code><br/>
+          <code>Position on rail r = r, cycle−r, cycle+r, 2×cycle−r, …</code>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Transposition Cipher</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key</div>
+            <div class="info-value">Number of rails (integer ≥ 2)</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key Space</div>
+            <div class="info-value">As many as message permits</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security</div>
+            <div class="info-value">Very weak — trivially broken</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Operation</div>
+            <div class="info-value">Rearranges characters only</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Letter Frequency</div>
+            <div class="info-value">Unchanged — same as plaintext</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚠️ Weaknesses</h3>
+        <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Letter frequencies are completely preserved — frequency analysis still works.</li>
+          <li>With only a handful of possible rail counts, brute force requires at most a few attempts.</li>
+          <li>No true randomness or secret alphabet — purely structural rearrangement.</li>
+          <li>Provides no meaningful security and is only of historical and educational interest.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">📌 Historical Context</h3>
+        <p style="color: var(--text-secondary);">
+          Transposition ciphers, including the Rail Fence, were used in the American Civil War
+          (1861–1865). The technique is simple enough to perform by hand yet illustrated an
+          important concept: security can come from <em>rearrangement</em> as well as
+          <em>substitution</em>. Modern block ciphers such as AES still use multiple rounds of
+          transposition combined with substitution to achieve their security.
+        </p>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>rail_fence_cipher.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""Rail Fence Cipher — Encrypt &amp; Decrypt"""</span>
+
+
+<span class="keyword">def</span> <span class="function">build_pattern</span>(length: <span class="type">int</span>, num_rails: <span class="type">int</span>) -> <span class="type">list</span>[<span class="type">int</span>]:
+    <span class="comment">"""Return a list of rail indices for each character position."""</span>
+    pattern = []
+    rail, direction = <span class="number">0</span>, <span class="number">1</span>
+    <span class="keyword">for</span> _ <span class="keyword">in</span> range(length):
+        pattern.append(rail)
+        <span class="keyword">if</span> rail == <span class="number">0</span>:
+            direction = <span class="number">1</span>
+        <span class="keyword">elif</span> rail == num_rails - <span class="number">1</span>:
+            direction = -<span class="number">1</span>
+        rail += direction
+    <span class="keyword">return</span> pattern
+
+
+<span class="keyword">def</span> <span class="function">rail_fence_encrypt</span>(plaintext: <span class="type">str</span>, num_rails: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt plaintext using the Rail Fence cipher."""</span>
+    <span class="keyword">if</span> num_rails &lt; <span class="number">2</span> <span class="keyword">or</span> num_rails >= len(plaintext):
+        <span class="keyword">return</span> plaintext
+
+    pattern = build_pattern(len(plaintext), num_rails)
+    rails = [[] <span class="keyword">for</span> _ <span class="keyword">in</span> range(num_rails)]
+
+    <span class="keyword">for</span> ch, rail <span class="keyword">in</span> zip(plaintext, pattern):
+        rails[rail].append(ch)
+
+    <span class="keyword">return</span> <span class="string">""</span>.join(<span class="string">""</span>.join(r) <span class="keyword">for</span> r <span class="keyword">in</span> rails)
+
+
+<span class="keyword">def</span> <span class="function">rail_fence_decrypt</span>(ciphertext: <span class="type">str</span>, num_rails: <span class="type">int</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt ciphertext produced by the Rail Fence cipher."""</span>
+    <span class="keyword">if</span> num_rails &lt; <span class="number">2</span> <span class="keyword">or</span> num_rails >= len(ciphertext):
+        <span class="keyword">return</span> ciphertext
+
+    length  = len(ciphertext)
+    pattern = build_pattern(length, num_rails)
+
+    <span class="comment"># Count characters per rail</span>
+    rail_len = [<span class="number">0</span>] * num_rails
+    <span class="keyword">for</span> r <span class="keyword">in</span> pattern:
+        rail_len[r] += <span class="number">1</span>
+
+    <span class="comment"># Slice ciphertext into rail segments</span>
+    rails, pos = [], <span class="number">0</span>
+    <span class="keyword">for</span> length_r <span class="keyword">in</span> rail_len:
+        rails.append(list(ciphertext[pos : pos + length_r]))
+        pos += length_r
+
+    <span class="comment"># Read back in zigzag order</span>
+    rail_idx = [<span class="number">0</span>] * num_rails
+    result   = []
+    <span class="keyword">for</span> r <span class="keyword">in</span> pattern:
+        result.append(rails[r][rail_idx[r]])
+        rail_idx[r] += <span class="number">1</span>
+
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message   = <span class="string">"WEAREDISCOVEREDRUNATONCE"</span>
+    num_rails = <span class="number">3</span>
+
+    encrypted = rail_fence_encrypt(message, num_rails)
+    decrypted = rail_fence_decrypt(encrypted, num_rails)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)
+    print(<span class="string">f"Match     : {message == decrypted}"</span>)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>rail_fence_cipher.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// Rail Fence Cipher — Encrypt &amp; Decrypt (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;vector&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="comment">/* Build zigzag rail index for every character position */</span>
+vector&lt;<span class="type">int</span>&gt; <span class="function">buildPattern</span>(<span class="type">int</span> len, <span class="type">int</span> numRails) {
+    vector&lt;<span class="type">int</span>&gt; pattern(len);
+    <span class="type">int</span> rail = <span class="number">0</span>, dir = <span class="number">1</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; len; ++i) {
+        pattern[i] = rail;
+        <span class="keyword">if</span> (rail == <span class="number">0</span>)           dir =  <span class="number">1</span>;
+        <span class="keyword">else if</span> (rail == numRails - <span class="number">1</span>) dir = -<span class="number">1</span>;
+        rail += dir;
+    }
+    <span class="keyword">return</span> pattern;
+}
+
+<span class="type">string</span> <span class="function">railFenceEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="type">int</span> numRails) {
+    <span class="keyword">if</span> (numRails &lt; <span class="number">2</span> || numRails >= (<span class="type">int</span>)text.size()) <span class="keyword">return</span> text;
+
+    <span class="keyword">auto</span> pattern = buildPattern((<span class="type">int</span>)text.size(), numRails);
+    vector&lt;<span class="type">string</span>&gt; rails(numRails);
+
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; (<span class="type">int</span>)text.size(); ++i)
+        rails[pattern[i]] += text[i];
+
+    <span class="type">string</span> result;
+    <span class="keyword">for</span> (<span class="keyword">auto</span>&amp; r : rails) result += r;
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">string</span> <span class="function">railFenceDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; cipher, <span class="type">int</span> numRails) {
+    <span class="keyword">if</span> (numRails &lt; <span class="number">2</span> || numRails >= (<span class="type">int</span>)cipher.size()) <span class="keyword">return</span> cipher;
+
+    <span class="type">int</span> len = (<span class="type">int</span>)cipher.size();
+    <span class="keyword">auto</span> pattern = buildPattern(len, numRails);
+
+    <span class="comment">/* Count characters per rail */</span>
+    vector&lt;<span class="type">int</span>&gt; railLen(numRails, <span class="number">0</span>);
+    <span class="keyword">for</span> (<span class="type">int</span> r : pattern) railLen[r]++;
+
+    <span class="comment">/* Slice cipher into per-rail strings */</span>
+    vector&lt;<span class="type">string</span>&gt; rails(numRails);
+    <span class="type">int</span> pos = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> r = <span class="number">0</span>; r &lt; numRails; ++r) {
+        rails[r] = cipher.substr(pos, railLen[r]);
+        pos += railLen[r];
+    }
+
+    <span class="comment">/* Read back in zigzag order */</span>
+    vector&lt;<span class="type">int</span>&gt; idx(numRails, <span class="number">0</span>);
+    <span class="type">string</span> result(len, <span class="string">' '</span>);
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; len; ++i) {
+        <span class="type">int</span> r = pattern[i];
+        result[i] = rails[r][idx[r]++];
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message  = <span class="string">"WEAREDISCOVEREDRUNATONCE"</span>;
+    <span class="type">int</span>    numRails = <span class="number">3</span>;
+
+    <span class="type">string</span> encrypted = railFenceEncrypt(message, numRails);
+    <span class="type">string</span> decrypted = railFenceDecrypt(encrypted, numRails);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+    cout &lt;&lt; boolalpha &lt;&lt; <span class="string">"Match     : "</span> &lt;&lt; (message == decrypted) &lt;&lt; endl;
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> ·
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/railfence.js"></script>
+</body>
+</html>

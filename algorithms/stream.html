@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stream Ciphers — CryptographyApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* ── Stream-cipher-specific styles ── */
+    .sc-nonce-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .sc-nonce-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-gen-nonce {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .2s;
+    }
+    .btn-gen-nonce:hover { opacity: .85; }
+
+    .sc-mac-box {
+      background: rgba(16,185,129,.08);
+      border: 1px solid rgba(16,185,129,.35);
+      border-radius: var(--radius);
+      padding: 0.65rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--success);
+      word-break: break-all;
+      margin-top: 0.5rem;
+    }
+    .mac-status-msg {
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 1.3rem;
+    }
+    .tamper-note {
+      font-size: 0.82rem;
+      min-height: 1.2rem;
+    }
+    .sc-attack-callout {
+      background: rgba(239,68,68,.07);
+      border: 1px solid rgba(239,68,68,.32);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin: 1.2rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .sc-attack-callout strong { color: var(--danger); }
+    .sc-defense-callout {
+      background: rgba(16,185,129,.07);
+      border: 1px solid rgba(16,185,129,.32);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin: 1.2rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .sc-defense-callout strong { color: var(--success); }
+    .sc-info-callout {
+      background: rgba(0,212,255,.06);
+      border: 1px solid rgba(0,212,255,.28);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin: 1.2rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .sc-info-callout strong { color: var(--accent); }
+
+    /* Step visuals */
+    .stream-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      background: rgba(0,212,255,.04);
+      border: 1px solid rgba(0,212,255,.12);
+      margin-bottom: 0.6rem;
+    }
+    .stream-step-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.05rem; }
+    .stream-step-title { font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; font-size: 0.88rem; }
+    .stream-step-body  { color: var(--text-secondary); font-size: 0.83rem; line-height: 1.55; }
+
+    /* How-it-works diagrams */
+    .sc-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 1.2rem 0;
+      font-size: 0.82rem;
+    }
+    .sc-box {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      text-align: center;
+    }
+    .sc-box.key    { background: rgba(124,58,237,.2); border: 1px solid #7c3aed; color: #c4b5fd; }
+    .sc-box.nonce  { background: rgba(245,158,11,.15); border: 1px solid var(--warning); color: var(--warning); }
+    .sc-box.prng   { background: rgba(0,212,255,.12); border: 1px solid var(--accent); color: var(--accent); }
+    .sc-box.ks     { background: rgba(248,113,113,.12); border: 1px solid var(--danger); color: #fca5a5; }
+    .sc-box.pt     { background: rgba(16,185,129,.12); border: 1px solid var(--success); color: var(--success); }
+    .sc-box.ct     { background: rgba(100,116,139,.15); border: 1px solid var(--text-muted); color: var(--text-secondary); }
+    .sc-box.mac    { background: rgba(16,185,129,.12); border: 1px solid var(--success); color: var(--success); }
+    .sc-arrow { color: var(--text-muted); font-size: 1.2rem; }
+
+    /* attack comparison table */
+    .sc-compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.8rem; }
+    .sc-compare-table th { background: rgba(255,255,255,.05); color: var(--text-secondary); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .sc-compare-table td { padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--text-secondary); vertical-align: top; }
+    .sc-compare-table td:first-child { color: var(--text-primary); font-weight: 600; }
+    .tag-bad   { color: var(--danger); font-weight: 700; }
+    .tag-good  { color: var(--success); font-weight: 700; }
+    .tag-warn  { color: var(--warning); font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand">
+    <span class="brand-icon">🔐</span>
+    <span>CryptographyApp</span>
+  </a>
+  <div class="nav-links">
+    <a href="../index.html" class="nav-link">Home</a>
+    <a href="../index.html#classical" class="nav-link">Classical</a>
+    <a href="../index.html#modern" class="nav-link active">Modern</a>
+    <a href="../index.html#hashing" class="nav-link">Hashing</a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="algo-page">
+
+  <!-- HEADER -->
+  <div class="algo-page-header slide-up">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <a href="../index.html#modern">Modern Ciphers</a>
+      <span>›</span>
+      <span>Stream Ciphers</span>
+    </div>
+    <h1>🌊 Stream Ciphers</h1>
+    <p class="subtitle">Encrypt data byte-by-byte by XOR-ing with a pseudo-random keystream. Explore nonces, keystream reuse attacks, bit-flipping, and authenticated encryption.</p>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.8rem;">
+      <span class="badge" style="background:rgba(0,212,255,.15); color:var(--accent); border:1px solid rgba(0,212,255,.3);">RC4-style PRNG</span>
+      <span class="badge" style="background:rgba(245,158,11,.12); color:var(--warning); border:1px solid rgba(245,158,11,.3);">Nonce / IV</span>
+      <span class="badge" style="background:rgba(239,68,68,.12); color:var(--danger); border:1px solid rgba(239,68,68,.3);">Bit-Flip Attack</span>
+      <span class="badge" style="background:rgba(16,185,129,.12); color:var(--success); border:1px solid rgba(16,185,129,.3);">HMAC-SHA256</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+    <button class="tab-btn" data-tab="how">📖 How It Works</button>
+    <button class="tab-btn" data-tab="attacks">⚠️ Attacks &amp; Defenses</button>
+    <button class="tab-btn" data-tab="code">💻 Code</button>
+  </div>
+
+  <!-- ─────────────────── TAB: INTERACTIVE ─────────────────── -->
+  <div class="tab-panel active" id="tab-interactive">
+
+    <!-- Info callout -->
+    <div class="sc-info-callout" style="margin-bottom:1.2rem;">
+      <strong>How to use:</strong> Enter text, pick a key, then click <em>Encrypt</em>. The app generates a fresh nonce automatically. To decrypt, switch to <em>Decrypt</em> mode — the ciphertext, MAC, and nonce are filled in automatically. Hit <em>Tamper with ciphertext</em> to simulate a bit-flip attack and see the MAC catch it.
+    </div>
+
+    <div class="interactive-panel">
+
+      <!-- LEFT PANEL: inputs -->
+      <div class="panel-box">
+        <!-- Mode toggle -->
+        <div class="mode-toggle">
+          <button id="mode-encrypt" class="active">🔒 Encrypt</button>
+          <button id="mode-decrypt">🔓 Decrypt</button>
+        </div>
+
+        <!-- Plaintext / ciphertext input -->
+        <div class="form-group">
+          <label for="input-text" id="input-label">Plaintext</label>
+          <textarea id="input-text" rows="4" placeholder="Enter text to encrypt…"></textarea>
+        </div>
+
+        <!-- Key -->
+        <div class="form-group">
+          <label for="key-input">Secret Key</label>
+          <input type="text" id="key-input" placeholder="e.g. mysecretkey" value="mysecretkey" />
+          <span id="key-error" class="key-error-msg" style="display:none;"></span>
+        </div>
+
+        <!-- Nonce -->
+        <div class="form-group">
+          <label>Nonce (8 bytes, hex) — <span style="color:var(--warning); font-weight:600;">never reuse with the same key!</span></label>
+          <div class="sc-nonce-row">
+            <input type="text" id="nonce-display" readonly style="background:rgba(245,158,11,.07); border-color:rgba(245,158,11,.3); color:var(--warning); font-family:var(--font-mono); font-size:0.8rem;" />
+            <button id="btn-gen-nonce" class="btn-gen-nonce">🎲 New Nonce</button>
+          </div>
+        </div>
+
+        <!-- Decrypt-only extras -->
+        <div id="decrypt-extras" style="display:none;">
+          <div class="form-group">
+            <label for="mac-input">MAC / Auth Tag (HMAC-SHA256 hex)</label>
+            <input type="text" id="mac-input" placeholder="Paste MAC from encrypt step" style="font-family:var(--font-mono); font-size:0.75rem;" />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button id="btn-run" class="btn btn-primary">Run</button>
+          <button id="btn-clear" class="btn btn-secondary">Clear</button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: output -->
+      <div class="panel-box">
+        <div class="output-box">
+          <span class="label" id="output-label">Ciphertext (hex)</span>
+          <span id="output-text" style="font-family:var(--font-mono); font-size:0.78rem; word-break:break-all;"></span>
+        </div>
+
+        <!-- Encrypt-only extras -->
+        <div id="encrypt-extras" style="display:block;">
+          <div class="form-group" style="margin-top:0.8rem;">
+            <label style="color:var(--success);">✅ Authentication Tag (HMAC-SHA256)</label>
+            <div id="mac-display" class="sc-mac-box"></div>
+          </div>
+          <div style="margin-top:0.6rem; text-align:center;">
+            <button id="btn-tamper" class="btn" style="background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.35); color:var(--danger);">⚡ Tamper with ciphertext</button>
+          </div>
+          <div id="tamper-note" class="tamper-note" style="margin-top:0.4rem; text-align:center;"></div>
+        </div>
+
+        <div id="mac-status" class="mac-status-msg" style="margin-top:0.6rem; text-align:center;"></div>
+      </div>
+    </div><!-- /interactive-panel -->
+
+    <!-- Keystream viz -->
+    <div class="steps-container" style="margin-top:1.5rem;">
+      <h3 style="color:var(--text-primary); font-size:1rem; margin-bottom:0.8rem;">🔑 Keystream Byte Table <span style="font-size:0.8rem; color:var(--text-muted); font-weight:400;">(first 20 bytes)</span></h3>
+      <div id="keystream-viz"></div>
+    </div>
+
+    <!-- Step output -->
+    <div class="steps-container" style="margin-top:1.5rem;">
+      <h3 style="color:var(--text-primary); font-size:1rem; margin-bottom:0.8rem;">🛠 Step-by-step Breakdown</h3>
+      <div id="steps-output"></div>
+    </div>
+
+  </div><!-- /tab-interactive -->
+
+  <!-- ─────────────────── TAB: HOW IT WORKS ─────────────────── -->
+  <div class="tab-panel" id="tab-how">
+    <div class="how-it-works">
+
+      <h2>What is a Stream Cipher?</h2>
+      <p>A <strong>stream cipher</strong> encrypts data one byte (or bit) at a time by combining it with a pseudo-random <em>keystream</em> using the XOR operation. Unlike block ciphers, no padding is needed — the output is always the same length as the input.</p>
+
+      <!-- Encrypt diagram -->
+      <h3 style="margin-top:1.5rem;">Encryption</h3>
+      <div class="sc-diagram">
+        <div class="sc-box key">Secret Key</div>
+        <span class="sc-arrow">+</span>
+        <div class="sc-box nonce">Nonce (IV)</div>
+        <span class="sc-arrow">→</span>
+        <div class="sc-box prng">PRNG</div>
+        <span class="sc-arrow">→</span>
+        <div class="sc-box ks">Keystream</div>
+        <span class="sc-arrow" style="display:block; width:100%; text-align:center; font-size:1.5rem; line-height:1;">⊕</span>
+        <div class="sc-box pt" style="margin:0 auto;">Plaintext</div>
+        <span class="sc-arrow">=</span>
+        <div class="sc-box ct">Ciphertext</div>
+      </div>
+      <div class="formula-box" style="margin:0.8rem 0;">C<sub>i</sub> = P<sub>i</sub> ⊕ KS<sub>i</sub></div>
+
+      <h3 style="margin-top:1.5rem;">Decryption (identical operation)</h3>
+      <p>Because XOR is its own inverse, decryption uses the exact same operation with the same keystream:</p>
+      <div class="formula-box">P<sub>i</sub> = C<sub>i</sub> ⊕ KS<sub>i</sub></div>
+
+      <!-- Nonce -->
+      <h3 style="margin-top:1.5rem;">The Role of the Nonce (Number Used Once)</h3>
+      <div class="info-grid" style="margin-top:0.8rem;">
+        <div class="info-item">
+          <div class="info-label">What it is</div>
+          <div class="info-value">A random (or counter-based) value sent alongside the ciphertext. Not secret — only uniqueness matters.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Why it's needed</div>
+          <div class="info-value">The PRNG seed = <code>Key ‖ Nonce</code>. A fresh nonce means a fresh keystream, even if the same key is reused across messages.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Danger of reuse</div>
+          <div class="info-value">If two messages share Key+Nonce, an attacker XOR's the ciphertexts to cancel the keystream and partially recover plaintext.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Best practice</div>
+          <div class="info-value">Use a 96-bit random nonce (AES-GCM) or a 192-bit nonce (XChaCha20-Poly1305) — large enough that random generation has negligible collision probability.</div>
+        </div>
+      </div>
+
+      <!-- Authenticated encryption -->
+      <h3 style="margin-top:1.5rem;">Why Authentication (MAC) is Mandatory</h3>
+      <p>XOR ciphers on their own are <strong>malleable</strong>: flipping bit <em>i</em> in the ciphertext flips the same bit in the recovered plaintext without detection. A MAC prevents this:</p>
+      <div class="sc-diagram">
+        <div class="sc-box ct">Ciphertext</div>
+        <span class="sc-arrow">+</span>
+        <div class="sc-box key">Key+Nonce</div>
+        <span class="sc-arrow">→</span>
+        <div class="sc-box mac">HMAC-SHA256<br/>(Auth Tag)</div>
+      </div>
+      <p>Modern <em>Authenticated Encryption with Associated Data (AEAD)</em> schemes like <strong>AES-GCM</strong> and <strong>ChaCha20-Poly1305</strong> combine the stream cipher and MAC into a single, inseparable primitive — encryption is aborted if the tag doesn't verify.</p>
+
+      <!-- Comparison table -->
+      <h3 style="margin-top:1.5rem;">Common Stream Cipher Schemes</h3>
+      <table class="sc-compare-table">
+        <thead><tr>
+          <th>Scheme</th><th>Keystream</th><th>Integrity</th><th>Notes</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Raw XOR (OTP-style)</td><td>PRNG or true-random key</td><td class="tag-bad">None</td><td>Malleable; bit-flip goes undetected</td></tr>
+          <tr><td>RC4</td><td>RC4 PRNG</td><td class="tag-bad">None</td><td>Deprecated; many known weaknesses</td></tr>
+          <tr><td>XOR + HMAC</td><td>Any PRNG</td><td class="tag-warn">MAC-then-encrypt pitfalls</td><td>Correct if encrypt-then-MAC order is used</td></tr>
+          <tr><td>AES-GCM</td><td>AES-CTR</td><td class="tag-good">GHASH poly1305</td><td>Standard AEAD; 96-bit nonce recommended</td></tr>
+          <tr><td>ChaCha20-Poly1305</td><td>ChaCha20</td><td class="tag-good">Poly1305 MAC</td><td>Preferred when AES hardware is unavailable</td></tr>
+          <tr><td>XChaCha20-Poly1305</td><td>XChaCha20</td><td class="tag-good">Poly1305 MAC</td><td>Extended 192-bit nonce — safest for random nonces</td></tr>
+        </tbody>
+      </table>
+
+    </div><!-- /how-it-works -->
+  </div><!-- /tab-how -->
+
+  <!-- ─────────────────── TAB: ATTACKS & DEFENSES ─────────────────── -->
+  <div class="tab-panel" id="tab-attacks">
+    <div class="how-it-works">
+
+      <!-- Keystream reuse -->
+      <h2>Attack 1: Keystream Reuse (Two-Time Pad)</h2>
+      <div class="sc-attack-callout">
+        <strong>Threat:</strong> If the same Key+Nonce pair is ever used to encrypt two different messages, an attacker can XOR the two ciphertexts to eliminate the keystream and recover relationships between the two plaintexts.
+      </div>
+
+      <h3>How it works</h3>
+      <p>Given C₁ = P₁ ⊕ KS and C₂ = P₂ ⊕ KS:</p>
+      <div class="formula-box">C₁ ⊕ C₂ = P₁ ⊕ KS ⊕ P₂ ⊕ KS = P₁ ⊕ P₂</div>
+      <p>The keystream cancels, and the XOR of the two plaintexts is revealed. Natural language statistics (letter frequencies, common words) let an attacker partially or fully reconstruct both messages — this is the <em>crib-dragging</em> technique used to break many real-world deployments that reused nonces.</p>
+
+      <h3>Real-world examples</h3>
+      <ul style="color:var(--text-secondary); line-height:1.9;">
+        <li><strong>VENONA project</strong> — Soviet one-time pad reuse in WW2 communications</li>
+        <li><strong>WPA TKIP</strong> — nonce reuse due to short 48-bit IV counter rollover</li>
+        <li><strong>TLS GCM nonce reuse</strong> — attacked by Joux / nonce-misuse-resistance research (2012)</li>
+      </ul>
+
+      <div class="sc-defense-callout">
+        <strong>Defense:</strong> Always generate a fresh cryptographically random nonce per message. For AES-GCM (96-bit nonce), a counter approach also works. For extra safety use XChaCha20-Poly1305 with a 192-bit random nonce — the birthday bound is astronomically high.
+      </div>
+
+      <!-- Bit-flipping -->
+      <h2 style="margin-top:2rem;">Attack 2: Bit-Flipping (Ciphertext Malleability)</h2>
+      <div class="sc-attack-callout">
+        <strong>Threat:</strong> Because stream ciphers use XOR, flipping bit <em>i</em> of the ciphertext predictably flips bit <em>i</em> of the recovered plaintext. An attacker who knows the plaintext structure can forge meaningful changes without knowing the key.
+      </div>
+
+      <h3>Concrete example</h3>
+      <p>Suppose a bank API sends an encrypted wire transfer amount. The attacker intercepts the ciphertext and knows the format (e.g., ASCII digits). They XOR the target byte with <code>('5' XOR '9') = 0x0C</code> to change "500" to "900" — all without decrypting anything.</p>
+
+      <div class="formula-box">C'ᵢ = Cᵢ ⊕ Δ &nbsp;⟹&nbsp; P'ᵢ = Pᵢ ⊕ Δ</div>
+
+      <h3>Interactive demo</h3>
+      <p>Use the <strong>⚡ Tamper with ciphertext</strong> button in the <em>Interactive</em> tab to see this in action. The HMAC tag will fail on decryption, demonstrating that an authenticated encryption prevents the attack.</p>
+
+      <div class="sc-defense-callout">
+        <strong>Defense:</strong> Use AEAD (AES-GCM or ChaCha20-Poly1305). The authentication tag covers the entire ciphertext — any modification invalidates the tag and decryption is rejected <em>before</em> any plaintext is returned to the application.
+        <br/><br/>
+        Follow the <strong>Encrypt-then-MAC</strong> paradigm if constructing your own scheme: compute the MAC over the ciphertext (and nonce/AAD), not the plaintext.
+      </div>
+
+      <!-- Padding / timing (brief) -->
+      <h2 style="margin-top:2rem;">Other Stream Cipher Pitfalls</h2>
+      <table class="sc-compare-table">
+        <thead><tr><th>Vulnerability</th><th>Root Cause</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Short nonce biases (AES-GCM 96-bit collision)</td>
+            <td>Birthday paradox at 2^48 messages with random nonce</td>
+            <td>Use counter nonce, or switch to XChaCha20-Poly1305</td>
+          </tr>
+          <tr>
+            <td>Tag truncation</td>
+            <td>Shortening the GCM tag below 128 bits weakens forgery resistance</td>
+            <td>Always use full 128-bit tags</td>
+          </tr>
+          <tr>
+            <td>Timing side-channel on MAC verify</td>
+            <td>Early-exit byte comparison leaks MAC via timing</td>
+            <td>Constant-time comparison (e.g., <code>hmac.compare_digest</code> in Python)</td>
+          </tr>
+          <tr>
+            <td>RC4 initial bytes bias</td>
+            <td>First 256+ bytes of RC4 keystream are statistically weak</td>
+            <td>Do not use RC4 — use ChaCha20 or AES-CTR</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div><!-- /tab-attacks -->
+
+  <!-- ─────────────────── TAB: CODE ─────────────────── -->
+  <div class="tab-panel" id="tab-code">
+    <div class="code-section">
+      <div class="code-tabs">
+        <button class="code-tab-btn active" data-lang="python">Python</button>
+        <button class="code-tab-btn" data-lang="cpp">C++</button>
+      </div>
+
+      <!-- Python -->
+      <div class="code-block active" id="code-python">
+        <div class="code-header">
+          <span>stream_cipher.py</span>
+          <button class="copy-btn" onclick="copyCode('python')">Copy</button>
+        </div>
+        <pre><span class="comment"># Stream Cipher — ChaCha20-Poly1305 (AEAD) via Python 3.10+ cryptography library
+# pip install cryptography</span>
+
+<span class="keyword">from</span> cryptography.hazmat.primitives.ciphers.aead <span class="keyword">import</span> ChaCha20Poly1305
+<span class="keyword">import</span> os
+
+<span class="comment"># ─── Key generation ───────────────────────────────────────</span>
+<span class="keyword">def</span> <span class="function">generate_key</span>() <span class="keyword">-></span> <span class="type">bytes</span>:
+    <span class="comment"># ChaCha20 requires a 256-bit (32-byte) key</span>
+    <span class="keyword">return</span> os.<span class="function">urandom</span>(<span class="number">32</span>)
+
+<span class="comment"># ─── Encrypt ──────────────────────────────────────────────</span>
+<span class="keyword">def</span> <span class="function">encrypt</span>(key: <span class="type">bytes</span>, plaintext: <span class="type">bytes</span>, aad: <span class="type">bytes</span> = <span class="keyword">None</span>) <span class="keyword">-></span> <span class="type">tuple</span>[<span class="type">bytes</span>, <span class="type">bytes</span>]:
+    <span class="comment"># Generate a fresh 96-bit nonce for every message</span>
+    nonce = os.<span class="function">urandom</span>(<span class="number">12</span>)
+    chacha = <span class="function">ChaCha20Poly1305</span>(key)
+    <span class="comment"># aad (Associated Authenticated Data) is optional but common (e.g. headers)</span>
+    ciphertext = chacha.<span class="function">encrypt</span>(nonce, plaintext, aad)  <span class="comment"># includes 16-byte Poly1305 tag</span>
+    <span class="keyword">return</span> nonce, ciphertext
+
+<span class="comment"># ─── Decrypt ──────────────────────────────────────────────</span>
+<span class="keyword">def</span> <span class="function">decrypt</span>(key: <span class="type">bytes</span>, nonce: <span class="type">bytes</span>, ciphertext: <span class="type">bytes</span>, aad: <span class="type">bytes</span> = <span class="keyword">None</span>) <span class="keyword">-></span> <span class="type">bytes</span>:
+    chacha = <span class="function">ChaCha20Poly1305</span>(key)
+    <span class="comment"># Raises InvalidTag exception if authentication fails — NEVER returns tampered data</span>
+    <span class="keyword">return</span> chacha.<span class="function">decrypt</span>(nonce, ciphertext, aad)
+
+<span class="comment"># ─── Demo ─────────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    key       = <span class="function">generate_key</span>()
+    plaintext = <span class="string">b"Transfer $500 to Alice"</span>
+    aad       = <span class="string">b"user-id:42"</span>   <span class="comment"># authenticated but not encrypted</span>
+
+    nonce, ct = <span class="function">encrypt</span>(key, plaintext, aad)
+    <span class="function">print</span>(<span class="string">f"Nonce (hex):      {nonce.hex()}"</span>)
+    <span class="function">print</span>(<span class="string">f"Ciphertext (hex): {ct.hex()}"</span>)
+
+    <span class="comment"># ── Successful decrypt ────────────────────────────────────</span>
+    recovered = <span class="function">decrypt</span>(key, nonce, ct, aad)
+    <span class="function">print</span>(<span class="string">f"Decrypted:        {recovered.decode()}"</span>)
+
+    <span class="comment"># ── Tamper demo (bit-flip attack) ─────────────────────────</span>
+    tampered  = <span class="type">bytearray</span>(ct)
+    tampered[<span class="number">0</span>] ^= <span class="number">0x01</span>       <span class="comment"># flip one bit</span>
+    <span class="keyword">try</span>:
+        <span class="function">decrypt</span>(key, nonce, <span class="type">bytes</span>(tampered), aad)
+    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+        <span class="function">print</span>(<span class="string">f"Tamper detected!  {e}"</span>)
+
+    <span class="comment"># ── Nonce-reuse warning ───────────────────────────────────</span>
+    <span class="comment"># NEVER do this — encrypting two messages with the same nonce leaks the XOR of plaintexts</span>
+    nonce2, ct2 = <span class="function">encrypt</span>(key, <span class="string">b"Transfer $900 to Eve"</span>, aad)
+    <span class="comment"># nonce and nonce2 are different (fresh urandom) — safe.</span>
+    <span class="function">print</span>(<span class="string">f"Nonce2 (hex):     {nonce2.hex()} (different — safe)"</span>)
+</pre>
+      </div>
+
+      <!-- C++ -->
+      <div class="code-block" id="code-cpp">
+        <div class="code-header">
+          <span>stream_cipher.cpp</span>
+          <button class="copy-btn" onclick="copyCode('cpp')">Copy</button>
+        </div>
+        <pre><span class="comment">// Stream Cipher — ChaCha20-Poly1305 (AEAD) using libsodium
+// Link with: -lsodium
+// https://libsodium.gitbook.io/doc/secret-key_cryptography/aead/chacha20-poly1305</span>
+
+<span class="keyword">#include</span> <span class="string">&lt;sodium.h&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;vector&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdexcept&gt;</span>
+
+<span class="comment">// ─── Encrypt ──────────────────────────────────────────────</span>
+<span class="type">std</span>::<span class="type">vector</span>&lt;<span class="type">unsigned char</span>&gt; <span class="function">encrypt</span>(
+    <span class="keyword">const</span> <span class="type">unsigned char</span>   key[crypto_aead_chacha20poly1305_IETF_KEYBYTES],
+    <span class="keyword">const</span> <span class="type">unsigned char</span>   nonce[crypto_aead_chacha20poly1305_IETF_NPUBBYTES],
+    <span class="keyword">const</span> <span class="type">std</span>::<span class="type">string</span>&amp;   plaintext)
+{
+    <span class="type">std</span>::<span class="type">vector</span>&lt;<span class="type">unsigned char</span>&gt; ct(
+        plaintext.size() + crypto_aead_chacha20poly1305_IETF_ABYTES);
+    <span class="type">unsigned long long</span> ct_len;
+    crypto_aead_chacha20poly1305_ietf_encrypt(
+        ct.data(), &amp;ct_len,
+        (<span class="keyword">const</span> <span class="type">unsigned char</span>*)plaintext.data(), plaintext.size(),
+        <span class="keyword">nullptr</span>, <span class="number">0</span>,   <span class="comment">// no AAD in this example</span>
+        <span class="keyword">nullptr</span>,       <span class="comment">// nsec unused</span>
+        nonce, key);
+    ct.resize(ct_len);
+    <span class="keyword">return</span> ct;
+}
+
+<span class="comment">// ─── Decrypt ──────────────────────────────────────────────</span>
+<span class="type">std</span>::<span class="type">string</span> <span class="function">decrypt</span>(
+    <span class="keyword">const</span> <span class="type">unsigned char</span>   key[crypto_aead_chacha20poly1305_IETF_KEYBYTES],
+    <span class="keyword">const</span> <span class="type">unsigned char</span>   nonce[crypto_aead_chacha20poly1305_IETF_NPUBBYTES],
+    <span class="keyword">const</span> <span class="type">std</span>::<span class="type">vector</span>&lt;<span class="type">unsigned char</span>&gt;&amp; ct)
+{
+    <span class="type">std</span>::<span class="type">vector</span>&lt;<span class="type">unsigned char</span>&gt; pt(ct.size());
+    <span class="type">unsigned long long</span> pt_len;
+    <span class="keyword">if</span> (crypto_aead_chacha20poly1305_ietf_decrypt(
+            pt.data(), &amp;pt_len,
+            <span class="keyword">nullptr</span>,
+            ct.data(), ct.size(),
+            <span class="keyword">nullptr</span>, <span class="number">0</span>,
+            nonce, key) != <span class="number">0</span>)
+    {
+        <span class="keyword">throw</span> <span class="type">std</span>::<span class="function">runtime_error</span>(<span class="string">"Authentication failed — ciphertext was tampered with!"</span>);
+    }
+    <span class="keyword">return</span> <span class="type">std</span>::<span class="type">string</span>(pt.begin(), pt.begin() + pt_len);
+}
+
+<span class="keyword">int</span> <span class="function">main</span>() {
+    <span class="keyword">if</span> (<span class="function">sodium_init</span>() &lt; <span class="number">0</span>) <span class="keyword">return</span> <span class="number">1</span>;   <span class="comment">// must init libsodium</span>
+
+    <span class="comment">// ── Generate key and nonce ────────────────────────────────</span>
+    <span class="type">unsigned char</span> key[crypto_aead_chacha20poly1305_IETF_KEYBYTES];
+    <span class="type">unsigned char</span> nonce[crypto_aead_chacha20poly1305_IETF_NPUBBYTES];
+    crypto_aead_chacha20poly1305_ietf_keygen(key);
+    randombytes_buf(nonce, <span class="keyword">sizeof</span>(nonce));   <span class="comment">// fresh random nonce per message</span>
+
+    <span class="type">std</span>::<span class="type">string</span> plaintext = <span class="string">"Transfer $500 to Alice"</span>;
+
+    <span class="comment">// ── Encrypt ───────────────────────────────────────────────</span>
+    <span class="keyword">auto</span> ct = <span class="function">encrypt</span>(key, nonce, plaintext);
+    <span class="type">std</span>::cout &lt;&lt; <span class="string">"Encrypted (hex): "</span>;
+    <span class="keyword">for</span> (<span class="type">unsigned char</span> b : ct) printf(<span class="string">"%02x"</span>, b);
+    <span class="type">std</span>::cout &lt;&lt; <span class="string">"\n"</span>;
+
+    <span class="comment">// ── Successful decrypt ────────────────────────────────────</span>
+    <span class="type">std</span>::<span class="type">string</span> recovered = <span class="function">decrypt</span>(key, nonce, ct);
+    <span class="type">std</span>::cout &lt;&lt; <span class="string">"Decrypted:       "</span> &lt;&lt; recovered &lt;&lt; <span class="string">"\n"</span>;
+
+    <span class="comment">// ── Tamper demo ───────────────────────────────────────────</span>
+    ct[<span class="number">0</span>] ^= <span class="number">0x01</span>;   <span class="comment">// flip one bit</span>
+    <span class="keyword">try</span> {
+        <span class="function">decrypt</span>(key, nonce, ct);
+    } <span class="keyword">catch</span> (<span class="keyword">const</span> <span class="type">std</span>::<span class="type">exception</span>&amp; e) {
+        <span class="type">std</span>::cout &lt;&lt; <span class="string">"Tamper detected: "</span> &lt;&lt; e.what() &lt;&lt; <span class="string">"\n"</span>;
+    }
+    <span class="keyword">return</span> <span class="number">0</span>;
+}
+</pre>
+      </div>
+    </div><!-- /code-section -->
+  </div><!-- /tab-code -->
+
+</div><!-- /algo-page -->
+
+<footer class="footer">
+  <p>CryptographyApp — an educational cryptography reference built with HTML, CSS &amp; JavaScript.</p>
+</footer>
+
+<script src="../js/stream.js"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Columnar Transposition — CryptoLab</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Columnar grid table ── */
+    .ct-grid-wrap   { overflow: hidden; }
+    .ct-grid-scroll { overflow-x: auto; padding-bottom: 0.5rem; }
+
+    .ct-table {
+      border-collapse: separate;
+      border-spacing: 4px;
+      min-width: max-content;
+      font-family: var(--font-mono);
+    }
+
+    .ct-col-header {
+      text-align: center;
+      padding: 0.3rem 0.4rem 0.5rem;
+      font-weight: 700;
+    }
+    .ct-key-letter {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    .ct-key-rank {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 999px;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .ct-row-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-right: 0.5rem;
+      white-space: nowrap;
+      vertical-align: middle;
+      text-align: right;
+    }
+
+    .ct-cell {
+      width: 36px;
+      height: 36px;
+      text-align: center;
+      vertical-align: middle;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .ct-cell.filled  { }
+    .ct-cell.empty   { color: var(--text-muted); font-size: 0.8rem; }
+
+    .ct-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      font-style: italic;
+    }
+
+    /* key-error helper text */
+    .key-error-msg {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-top: 0.35rem;
+    }
+
+    /* step helpers reused from rf styles already in style.css */
+    .ct-step-desc {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin: 0.75rem 0 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <span class="lock-icon">🔐</span>
+        <span>CryptoLab</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../index.html#classical" class="active">Classical</a></li>
+        <li><a href="../index.html#modern">Modern</a></li>
+        <li><a href="../index.html#hashing">Hashing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE CONTENT ====== -->
+  <div class="algo-page">
+
+    <!-- Header -->
+    <div class="algo-page-header slide-up">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a>
+        <span>›</span>
+        <a href="../index.html#classical">Classical</a>
+        <span>›</span>
+        <span>Columnar Transposition</span>
+      </div>
+      <h1>📋 Columnar Transposition</h1>
+      <p class="subtitle">
+        A classical transposition cipher that writes the message in rows of a fixed width,
+        then reads the columns in an order determined by a keyword — scrambling positions
+        without changing the letters themselves.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="interactive">⚡ Interactive</button>
+      <button class="tab-btn" data-tab="how">📖 How It Works</button>
+      <button class="tab-btn" data-tab="code">💻 Code</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE ===================== -->
+    <div class="tab-panel active" id="tab-interactive">
+
+      <div class="interactive-panel">
+
+        <!-- Left: inputs -->
+        <div class="panel-box">
+          <h3>⚡ Encrypt &amp; Decrypt</h3>
+
+          <div class="mode-toggle">
+            <button class="active" id="mode-encrypt">Encrypt</button>
+            <button id="mode-decrypt">Decrypt</button>
+          </div>
+
+          <div class="form-group">
+            <label for="input-text" id="input-label">Plaintext</label>
+            <textarea id="input-text" placeholder="Enter your message here…" rows="3">ATTACKATDAWN</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="key-input">Keyword</label>
+            <input type="text" id="key-input" value="ARMY"
+              placeholder="e.g. ARMY"
+              style="width:100%; padding:0.75rem 1rem; background:var(--bg-secondary);
+                     border:1px solid var(--border); border-radius:8px;
+                     color:var(--text-primary); font-family:var(--font-mono);
+                     font-size:1rem; outline:none; transition:var(--transition);"
+              autocomplete="off" spellcheck="false" />
+            <div class="key-error-msg" id="key-error"></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-run">▶ Run</button>
+            <button class="btn btn-secondary" id="btn-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right: output + grid -->
+        <div class="panel-box">
+          <h3>📤 Result</h3>
+          <div class="output-box" style="margin-bottom: 1.25rem;">
+            <span class="label" id="output-label">Ciphertext</span>
+            <span id="output-text"></span>
+          </div>
+
+          <h3>🗂️ Column Grid Visualization</h3>
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+            The plaintext is written row by row. The <strong>→ rank</strong> badge shows
+            each column's reading order (1 = first column read). Colour-coding matches
+            each column throughout the page.
+          </p>
+          <div id="grid-viz"></div>
+        </div>
+      </div>
+
+      <!-- Step-by-step visualization -->
+      <div class="steps-container">
+        <h3>🔍 Step-by-Step Breakdown</h3>
+        <div id="steps-output"></div>
+      </div>
+
+    </div>
+
+    <!-- ===================== TAB 2: HOW IT WORKS ===================== -->
+    <div class="tab-panel" id="tab-how">
+      <div class="how-it-works">
+        <h3>📖 How Columnar Transposition Works</h3>
+
+        <p>
+          The <strong>Columnar Transposition Cipher</strong> is a <em>transposition cipher</em> —
+          every letter of the plaintext appears in the ciphertext unchanged; only their
+          <strong>positions</strong> are rearranged. The rearrangement is controlled by a keyword.
+        </p>
+
+        <h3 style="margin-top: 2rem;">✏️ Encryption (Step by Step)</h3>
+
+        <p>
+          Using plaintext <code style="color:var(--warning);">ATTACKATDAWN</code> and
+          keyword <code style="color:var(--accent);">ARMY</code> (length 4):
+        </p>
+
+        <p style="margin-top: 0.75rem;"><strong>Step 1</strong> — Write the plaintext in rows of 4:</p>
+        <div class="formula-box" style="font-family:var(--font-mono); white-space:pre; line-height:2; overflow-x:auto; font-size:0.88rem;">
+Key col:  A(1)  R(3)  M(2)  Y(4)
+Row 1:    A     T     T     A
+Row 2:    C     K     A     T
+Row 3:    D     A     W     N</div>
+
+        <p style="margin-top: 0.75rem;"><strong>Step 2</strong> — Sort the keyword letters alphabetically to get read order:</p>
+        <p>
+          <code style="color:var(--accent);">A&nbsp;M&nbsp;R&nbsp;Y</code> →
+          column 1 (A) is read 1st, column 3 (M) is read 2nd,
+          column 2 (R) is read 3rd, column 4 (Y) is read 4th.
+        </p>
+
+        <p style="margin-top: 0.75rem;"><strong>Step 3</strong> — Read columns in that sorted order:</p>
+        <div class="formula-box" style="font-family:var(--font-mono); line-height:2; overflow-x:auto;">
+Col A (1st):  A, C, D  →  <span style="color:var(--accent);">ACD</span>
+Col M (2nd):  T, A, W  →  <span style="color:#f59e0b;">TAW</span>
+Col R (3rd):  T, K, A  →  <span style="color:#10b981;">TKA</span>
+Col Y (4th):  A, T, N  →  <span style="color:#ec4899;">ATN</span>
+
+Ciphertext: <strong style="color:var(--accent);">ACDTAWTKAATN</strong></div>
+
+        <h3 style="margin-top: 2rem;">🔓 Decryption</h3>
+        <ol style="color:var(--text-secondary); padding-left:1.5rem; margin-top:0.5rem; line-height:2.2;">
+          <li>Use the key length and ciphertext length to compute each column's character count (some columns may be shorter if the last row is incomplete).</li>
+          <li>Divide the ciphertext into segments of those lengths, assigning each segment to its physical column using the sorted key order.</li>
+          <li>Reconstruct the grid by placing each segment in its column, then read row by row to recover the plaintext.</li>
+        </ol>
+
+        <h3 style="margin-top: 2rem;">⚙️ Handling Incomplete Rows</h3>
+        <p style="color:var(--text-secondary);">
+          If the plaintext length is not divisible by the key length, the last row is only
+          partially filled. Physical columns <strong>0 … (len mod keyLen) − 1</strong>
+          receive an extra character; the remaining columns are one character shorter.
+          The decryptor must know the key length to correctly split the ciphertext.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Type</div>
+            <div class="info-value">Transposition Cipher</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key</div>
+            <div class="info-value">Any alphabetic word (≥ 2 letters)</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Key space</div>
+            <div class="info-value">All permutations of column order</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Security</div>
+            <div class="info-value">Weak alone; stronger when combined</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Letter frequency</div>
+            <div class="info-value">Identical to plaintext — unchanged</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Historical use</div>
+            <div class="info-value">WWI &amp; WWII military communications</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">⚠️ Weaknesses</h3>
+        <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Letter frequencies are <strong>completely preserved</strong> — frequency analysis immediately reveals the plaintext language.</li>
+          <li>Susceptible to <em>multiple anagramming</em>: an attacker can determine the key length from repeated bigrams and then use anagram techniques to recover the key.</li>
+          <li>A known-plaintext attack is trivial — one message reveals the entire key.</li>
+          <li>Often used in combination with a substitution cipher (e.g., running the output through a Vigenère cipher) to provide better security — called a <em>product cipher</em>.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">📌 Historical Context</h3>
+        <p style="color: var(--text-secondary);">
+          Columnar transposition was widely used in World War I by Germany (the
+          <strong>ADFGVX</strong> cipher combined columnar transposition with a substitution
+          step) and in World War II for field communications. It remains a canonical
+          example in cryptography courses because it cleanly illustrates the concept of
+          transposition and the idea that security can require <em>combining</em> different
+          cipher types.
+        </p>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 3: CODE ===================== -->
+    <div class="tab-panel" id="tab-code">
+      <div class="code-section">
+        <div class="code-tabs">
+          <button class="code-tab-btn active" data-lang="python">🐍 Python</button>
+          <button class="code-tab-btn" data-lang="cpp">⚙️ C++</button>
+        </div>
+
+        <!-- Python Code -->
+        <div class="code-block active" id="code-python">
+          <div class="code-block-header">
+            <span>columnar_transposition.py</span>
+            <button class="copy-btn" onclick="copyCode('python')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">#!/usr/bin/env python3</span>
+<span class="comment">"""Columnar Transposition Cipher — Encrypt &amp; Decrypt"""</span>
+
+
+<span class="keyword">def</span> <span class="function">key_order</span>(key: <span class="type">str</span>) -> <span class="type">list</span>[<span class="type">int</span>]:
+    <span class="comment">"""Return physical column indices in sorted (read) order.
+    Ties are broken by original position (stable sort)."""</span>
+    pairs = sorted(enumerate(key.upper()), key=<span class="keyword">lambda</span> x: (x[<span class="number">1</span>], x[<span class="number">0</span>]))
+    <span class="keyword">return</span> [col <span class="keyword">for</span> col, _ <span class="keyword">in</span> pairs]
+
+
+<span class="keyword">def</span> <span class="function">col_height</span>(col: <span class="type">int</span>, text_len: <span class="type">int</span>, key_len: <span class="type">int</span>) -> <span class="type">int</span>:
+    <span class="comment">"""Characters in physical column `col` for a message of length text_len."""</span>
+    num_rows      = -(-text_len // key_len)  <span class="comment"># ceiling division</span>
+    full_col_count = text_len % key_len <span class="keyword">or</span> key_len
+    <span class="keyword">return</span> num_rows <span class="keyword">if</span> col &lt; full_col_count <span class="keyword">else</span> num_rows - <span class="number">1</span>
+
+
+<span class="keyword">def</span> <span class="function">columnar_encrypt</span>(plaintext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Encrypt using Columnar Transposition."""</span>
+    key_len = len(key)
+    <span class="keyword">if</span> key_len &lt; <span class="number">2</span> <span class="keyword">or</span> key_len >= len(plaintext):
+        <span class="keyword">return</span> plaintext
+
+    order  = key_order(key)
+    result = []
+    <span class="keyword">for</span> col <span class="keyword">in</span> order:
+        h = col_height(col, len(plaintext), key_len)
+        result.extend(plaintext[row * key_len + col] <span class="keyword">for</span> row <span class="keyword">in</span> range(h))
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="keyword">def</span> <span class="function">columnar_decrypt</span>(ciphertext: <span class="type">str</span>, key: <span class="type">str</span>) -> <span class="type">str</span>:
+    <span class="comment">"""Decrypt using Columnar Transposition."""</span>
+    key_len   = len(key)
+    cipher_len = len(ciphertext)
+    <span class="keyword">if</span> key_len &lt; <span class="number">2</span> <span class="keyword">or</span> key_len >= cipher_len:
+        <span class="keyword">return</span> ciphertext
+
+    num_rows      = -(-cipher_len // key_len)
+    full_col_count = cipher_len % key_len <span class="keyword">or</span> key_len
+    order          = key_order(key)
+
+    <span class="comment"># Assign cipher segments to physical columns</span>
+    cols, pos = {}, <span class="number">0</span>
+    <span class="keyword">for</span> phys_col <span class="keyword">in</span> order:
+        h = col_height(phys_col, cipher_len, key_len)
+        cols[phys_col] = list(ciphertext[pos : pos + h])
+        pos += h
+
+    <span class="comment"># Read row by row</span>
+    col_idx = {c: <span class="number">0</span> <span class="keyword">for</span> c <span class="keyword">in</span> range(key_len)}
+    result  = []
+    <span class="keyword">for</span> row <span class="keyword">in</span> range(num_rows):
+        <span class="keyword">for</span> col <span class="keyword">in</span> range(key_len):
+            <span class="keyword">if</span> row &lt; num_rows - <span class="number">1</span> <span class="keyword">or</span> col &lt; full_col_count:
+                result.append(cols[col][col_idx[col]])
+                col_idx[col] += <span class="number">1</span>
+    <span class="keyword">return</span> <span class="string">""</span>.join(result)
+
+
+<span class="comment"># ── Example ──────────────────────────────────────────────</span>
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    message = <span class="string">"ATTACKATDAWN"</span>
+    key     = <span class="string">"ARMY"</span>
+
+    encrypted = columnar_encrypt(message, key)
+    decrypted = columnar_decrypt(encrypted, key)
+
+    print(<span class="string">f"Plaintext : {message}"</span>)
+    print(<span class="string">f"Key       : {key}"</span>)
+    print(<span class="string">f"Encrypted : {encrypted}"</span>)
+    print(<span class="string">f"Decrypted : {decrypted}"</span>)
+    print(<span class="string">f"Match     : {message == decrypted}"</span>)</pre>
+        </div>
+
+        <!-- C++ Code -->
+        <div class="code-block" id="code-cpp">
+          <div class="code-block-header">
+            <span>columnar_transposition.cpp</span>
+            <button class="copy-btn" onclick="copyCode('cpp')">📋 Copy</button>
+          </div>
+          <pre><span class="comment">// Columnar Transposition Cipher — Encrypt &amp; Decrypt (C++)</span>
+<span class="keyword">#include</span> <span class="string">&lt;iostream&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;vector&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;algorithm&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;cctype&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="comment">/* Returns physical column indices in sorted (read) order. */</span>
+vector&lt;<span class="type">int</span>&gt; <span class="function">keyOrder</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; key) {
+    vector&lt;pair&lt;<span class="type">char</span>, <span class="type">int</span>&gt;&gt; pairs;
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; (<span class="type">int</span>)key.size(); ++i)
+        pairs.push_back({ (<span class="type">char</span>)toupper(key[i]), i });
+    stable_sort(pairs.begin(), pairs.end(),
+                [](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; a, <span class="keyword">const</span> <span class="keyword">auto</span>&amp; b){ <span class="keyword">return</span> a.first &lt; b.first; });
+    vector&lt;<span class="type">int</span>&gt; order;
+    <span class="keyword">for</span> (<span class="keyword">auto</span>&amp; p : pairs) order.push_back(p.second);
+    <span class="keyword">return</span> order;
+}
+
+<span class="comment">/* Characters in physical column col for a message of length textLen. */</span>
+<span class="type">int</span> <span class="function">colHeight</span>(<span class="type">int</span> col, <span class="type">int</span> textLen, <span class="type">int</span> keyLen) {
+    <span class="type">int</span> numRows      = (textLen + keyLen - <span class="number">1</span>) / keyLen;
+    <span class="type">int</span> fullColCount = textLen % keyLen == <span class="number">0</span> ? keyLen : textLen % keyLen;
+    <span class="keyword">return</span> col &lt; fullColCount ? numRows : numRows - <span class="number">1</span>;
+}
+
+<span class="type">string</span> <span class="function">columnarEncrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; text, <span class="keyword">const</span> <span class="type">string</span>&amp; key) {
+    <span class="type">int</span> keyLen = (<span class="type">int</span>)key.size();
+    <span class="keyword">if</span> (keyLen &lt; <span class="number">2</span> || keyLen >= (<span class="type">int</span>)text.size()) <span class="keyword">return</span> text;
+
+    <span class="keyword">auto</span>    order  = keyOrder(key);
+    <span class="type">string</span> cipher;
+    <span class="keyword">for</span> (<span class="type">int</span> col : order) {
+        <span class="type">int</span> h = colHeight(col, (<span class="type">int</span>)text.size(), keyLen);
+        <span class="keyword">for</span> (<span class="type">int</span> row = <span class="number">0</span>; row &lt; h; ++row)
+            cipher += text[row * keyLen + col];
+    }
+    <span class="keyword">return</span> cipher;
+}
+
+<span class="type">string</span> <span class="function">columnarDecrypt</span>(<span class="keyword">const</span> <span class="type">string</span>&amp; cipher, <span class="keyword">const</span> <span class="type">string</span>&amp; key) {
+    <span class="type">int</span> keyLen    = (<span class="type">int</span>)key.size();
+    <span class="type">int</span> cipherLen = (<span class="type">int</span>)cipher.size();
+    <span class="keyword">if</span> (keyLen &lt; <span class="number">2</span> || keyLen >= cipherLen) <span class="keyword">return</span> cipher;
+
+    <span class="type">int</span>  numRows      = (cipherLen + keyLen - <span class="number">1</span>) / keyLen;
+    <span class="type">int</span>  fullColCount = cipherLen % keyLen == <span class="number">0</span> ? keyLen : cipherLen % keyLen;
+    <span class="keyword">auto</span> order        = keyOrder(key);
+
+    <span class="comment">/* Assign cipher segments to physical columns */</span>
+    vector&lt;<span class="type">string</span>&gt; cols(keyLen);
+    <span class="type">int</span> pos = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> physCol : order) {
+        <span class="type">int</span> h = colHeight(physCol, cipherLen, keyLen);
+        cols[physCol] = cipher.substr(pos, h);
+        pos += h;
+    }
+
+    <span class="comment">/* Read row by row */</span>
+    vector&lt;<span class="type">int</span>&gt; idx(keyLen, <span class="number">0</span>);
+    <span class="type">string</span> plain;
+    <span class="keyword">for</span> (<span class="type">int</span> row = <span class="number">0</span>; row &lt; numRows; ++row) {
+        <span class="keyword">for</span> (<span class="type">int</span> col = <span class="number">0</span>; col &lt; keyLen; ++col) {
+            <span class="keyword">if</span> (row &lt; numRows - <span class="number">1</span> || col &lt; fullColCount)
+                plain += cols[col][idx[col]++];
+        }
+    }
+    <span class="keyword">return</span> plain;
+}
+
+<span class="type">int</span> <span class="function">main</span>() {
+    <span class="type">string</span> message = <span class="string">"ATTACKATDAWN"</span>;
+    <span class="type">string</span> key     = <span class="string">"ARMY"</span>;
+
+    <span class="type">string</span> encrypted = columnarEncrypt(message, key);
+    <span class="type">string</span> decrypted = columnarDecrypt(encrypted, key);
+
+    cout &lt;&lt; <span class="string">"Plaintext : "</span> &lt;&lt; message   &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Key       : "</span> &lt;&lt; key       &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Encrypted : "</span> &lt;&lt; encrypted &lt;&lt; endl;
+    cout &lt;&lt; <span class="string">"Decrypted : "</span> &lt;&lt; decrypted &lt;&lt; endl;
+    cout &lt;&lt; boolalpha
+         &lt;&lt; <span class="string">"Match     : "</span> &lt;&lt; (message == decrypted) &lt;&lt; endl;
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.algo-page -->
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <p>
+      Built for students of <strong>Introduction to Cryptography</strong> ·
+      <a href="../index.html">← Back to all algorithms</a>
+    </p>
+  </footer>
+
+  <script src="../js/columnar.js"></script>
+</body>
+</html>
